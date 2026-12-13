@@ -52,11 +52,11 @@ g = gt_chk(g, 'S1-W05', '条件数小于 10', cond(T), -Inf, 10);
 sm = sum(T, 2);
 g = gt_chk(g, 'S1-W06', '横向分量和为零', max(abs(sm(1:2))), -Inf, 1e-14);
 g = gt_chk(g, 'S1-W07', 'Z 分量和 3/sqrt(3)', abs(sm(3) - 3/sqrt(3)), -Inf, 1e-14);
-g = gt_chk(g, 'S1-W08', 'Z 向动量包络 51.96', abs(G.h_z - 51.9615), -Inf, 1e-3);
-g = gt_chk(g, 'S1-W09', '横向动量包络 48.99', abs(G.h_xy - 48.9898), -Inf, 1e-3);
+g = gt_chk(g, 'S1-W08', 'Z 向动量包络 58.89', abs(G.h_z - 3*34*cos(acos(1/sqrt(3)))), -Inf, 1e-2);
+g = gt_chk(g, 'S1-W09', '横向动量包络 55.52', abs(G.h_xy - 2*34*sin(acos(1/sqrt(3)))), -Inf, 1e-2);
 g = gt_chk(g, 'S1-W10', 'Z 向力矩包络 0.1732', abs(G.t_z - 0.17320), -Inf, 1e-5);
 g = gt_chk(g, 'S1-W11', '横向力矩包络 0.1633', abs(G.t_xy - 0.16330), -Inf, 1e-5);
-g = gt_chk(g, 'S1-W12', '轮转动惯量 0.12732', abs(p.rw_j - 0.1273240), -Inf, 1e-6);
+g = gt_chk(g, 'S1-W12', '轮转动惯量 0.16（式37）', abs(p.rw_j - 0.16), -Inf, 1e-12);
 [tw, st] = rwa_alc([0.05; -0.04; 0.06], T, p.rw_tmax);
 g = gt_chk(g, 'S1-W13', '包络内分配不饱和', double(~st), 1, 1);
 g = gt_chk(g, 'S1-W14', '分配往返误差', max(abs(T*tw - [0.05; -0.04; 0.06])), -Inf, 1e-13);
@@ -67,7 +67,8 @@ h1 = p.rw_j*0.99*p.rw_wmax;
 h2 = p.rw_j*1.01*p.rw_wmax;
 g = gt_chk(g, 'S1-W17', '动量限 0.99 不误报', double(h1 <= p.rw_hmax), 1, 1);
 g = gt_chk(g, 'S1-W18', '动量限 1.01 能检出', double(h2 > p.rw_hmax), 1, 1);
-g = gt_chk(g, 'S1-W19', '饱和转速 2250 rpm', abs(p.rw_wmax*60/(2*pi) - 2250), -Inf, 1e-9);
+g = gt_chk(g, 'S1-W19', '饱和转速 2029 rpm（IV.F1）', abs(p.rw_wmax*60/(2*pi) - 2029), -Inf, 1e-9);
+g = gt_chk(g, 'S1-W20', '动量容量 34 N.m.s（V 节）', p.rw_hmax, 33.9, 34.1);
 
 fprintf('--- 1.3 刚体与轮系动量守恒 ---\n');
 o1 = sim_s1(200, 0.125, [0.01; -0.02; 0.015], [0;0;0], [0;0;0]);
@@ -98,20 +99,19 @@ fprintf('--- 1.4 参数自洽（与论文核对） ---\n');
 g = gt_chk(g, 'S1-P01', '论文锥角 54.735610', abs(p.rw_ang*180/pi - 54.735610), -Inf, 1e-5);
 % 修正 1：论文 II 节“2442 kg 干重已含 320 kg 探测器和 9 kg 氦气”，
 % 原 Python 版再加一次氦气，得 5583 kg，属重复计算。
-mt = p.m_dry + p.m_bip + 132;
+mt = p.m_dry + p.m_bip + p.m_hyd;
 g = gt_chk(g, 'S1-P02', '发射质量闭合 5574 kg', abs(mt - p.m_launch), -Inf, 1);
 g = gt_chk(g, 'S1-P03', '双组元 1869+1131', abs(1869 + 1131 - p.m_bip), -Inf, 1e-9);
-g = gt_chk(g, 'S1-P04', 'G9b 比冲下限 320 s', p.isp_me, 320, Inf);
-g = gt_chk(g, 'S1-P05', 'G9b 比冲上限 330 s', p.isp_me, -Inf, 330);
-ve = p.isp_me*p.g0;
-m0 = p.mp_soi/(1 - exp(-p.dv_soi/ve));
-dvc = ve*log(m0/(m0 - p.mp_soi));
-g = gt_chk(g, 'S1-P06', 'G9 齐奥尔科夫斯基闭合', abs(dvc - p.dv_soi)/p.dv_soi, -Inf, 2e-3);
-g = gt_chk(g, 'S1-P07', 'G9 点火质量 4000~5000', m0, 4000, 5000);
-% 修正 2：原阈值 >100 m/s 与实际 57.39 m/s 矛盾，采用 Stage 2 已验收的 >50 m/s。
-g = gt_chk(g, 'S1-P08', '定质量模型误差 >50', abs(p.F_me*p.t_soi/m0 - p.dv_soi), 50, Inf);
+g = gt_chk(g, 'S1-P04', 'G9b 比冲 2987.1 N.s/kg 下限 [s]', p.isp_me, 300, Inf);
+g = gt_chk(g, 'S1-P05', 'G9b 比冲上限 [s]', p.isp_me, -Inf, 310);
+dvr = p.ve_me*log(p.m0_soi/p.m1_soi);
+% 论文自身的 SOI 数据：按始末质量用火箭方程得 620.6 m/s，比 626.17 m/s 小 0.9%
+g = gt_chk(g, 'S1-P06', 'G9 火箭方程与 626.17 相对差', abs(dvr - p.dv_soi)/p.dv_soi, -Inf, 0.01);
+m0 = p.F_me*p.t_soi/p.ve_me/(1 - exp(-p.dv_soi/p.ve_me));
+g = gt_chk(g, 'S1-P07', 'G9 由式 30 反推点火质量', m0, 4521.5, 4522.5);
+g = gt_chk(g, 'S1-P08', '定质量模型误差 >50', abs(p.F_me*p.t_soi/p.m0_soi - p.dv_soi), 50, Inf);
 g = gt_chk(g, 'S1-P09', '轮惯量自洽', abs(p.rw_j*p.rw_wmax - p.rw_hmax), -Inf, 1e-12);
-g = gt_chk(g, 'S1-P10', '满速起转时间 300 s', abs(p.rw_wmax/(p.rw_tmax/p.rw_j) - 300), -Inf, 1);
+g = gt_chk(g, 'S1-P10', '满速起转时间 34/0.1=340 s', abs(p.rw_wmax/(p.rw_tmax/p.rw_j) - 340), -Inf, 1);
 sb = [0.5 4; 1 8; 5 36; 22 100; 100 160; 900 200; 1200 220; 3600 280];
 g = gt_chk(g, 'S1-P11', '表 1 稳定度单调', double(all(diff(sb(:,1)) > 0) && all(diff(sb(:,2)) > 0)), 1, 1);
 db = [0.5 2 20]*1e-3;
