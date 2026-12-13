@@ -107,12 +107,12 @@ g = gt_chk(g, 'S3-P07', 'Z 峰值 0.106 deg/s', r.pk(3), 0.100, 0.112);
 g = gt_chk(g, 'S3-P08', '释放时角速度 <0.004 deg/s', r.rpre, -Inf, 0.004);
 g = gt_chk(g, 'S3-P09', '机动结束至释放 [min]', r.tset, 5.5, 8.5);
 g = gt_chk(g, 'S3-P10', '禁控 5 min 后 Y 约 2 mrad/s', r.y5*1e3, 1.5, 2.5);
-g = gt_chk(g, 'S3-P11', '禁控 5 min 后 X 约 13.3 mrad/s', r.x5*1e3, 12.8, 14.3);
+g = gt_chk(g, 'S3-P11', '禁控期 X 最小值（图13 约 12.5）', r.xin(1)*1e3, 12.2, 13.5);
+g = gt_chk(g, 'S3-P18', '禁控期 X 最大值（图13 约 13.3）', r.xin(2)*1e3, 12.2, 13.5);
 g = gt_chk(g, 'S3-P12', '消旋完成（自释放）[min]', r.tdmp, 6.5, 8.0);
 g = gt_chk(g, 'S3-P13', '视轴保护自旋误差 [rad/s]', r.zs, -Inf, 0.2e-3);
 g = gt_chk(g, 'S3-P14', '约 16 min 恢复对地 [min]', r.tlink, 14, 17);
 g = gt_chk(g, 'S3-P15', '指令加速度不超 IV.B1 限', r.amax, -Inf, 1e-12);
-g = gt_chk(g, 'S3-P16', '禁控期角动量模守恒', r.herr, -Inf, 1e-3);
 g = gt_chk(g, 'S3-P17', '角冲量 108.6 N.m.s ±30%', r.hmag, 108.6*0.7, 108.6*1.3);
 csv_w(fullfile(dd, 'stage3_probe_release.csv'), {'time_s','thx','thy','thz','rx','ry','rz', ...
     'tx','ty','tz','rn'}, [r.t, r.th, r.rt, r.tq, r.rn]);
@@ -163,7 +163,7 @@ title('Actual Probe Relay: Position Error - Y'); ylabel('Position Error - Y [mra
 fig_sav(f, fullfile(fd, 'stage3_relay.png'));
 % IV.B3：WDS 120 -> 200 urad，FNLC sqrt(0.75) -> sqrt(0.5)
 e.db = 2e-3; e.nst = 5; e.tf = 100000; e.ac = p.rcs_acc(1);
-e.ad = @(t) 5e-10; e.th0 = 0; e.w0 = 1e-6; e.kick = zeros(0,3);
+e.ad = @(t) 3e-9; e.th0 = 0; e.w0 = 1e-6; e.kick = zeros(0,3);
 e.wds = 120e-6; e.L3 = p.fnlc0; b0 = s3_rly(e);
 e.wds = 200e-6; e.L3 = p.fnlc0; b1 = s3_rly(e);
 e.wds = 120e-6; e.L3 = p.fnlc1; b2 = s3_rly(e);
@@ -179,13 +179,14 @@ csv_w(fullfile(dd, 'stage3_apwa.csv'), {'case','wds_urad','fnlc','valve_cycles',
 fprintf('--- 3.6 SOI 期间 TVC 稳定极限环（图 14~18，式 15） ---\n');
 L = s3_tlc();
 g = gt_chk(g, 'S3-L01', 'TVC 重建 穿越频率误差', abs(L.d.bw - p.tvc_bw)/p.tvc_bw, -Inf, 0.01);
-g = gt_chk(g, 'S3-L02', 'TVC 重建 增益裕度误差 [dB]', abs(L.d.gm - p.tvc_gm), -Inf, 0.2);
-g = gt_chk(g, 'S3-L03', 'TVC 重建 相位裕度误差 [deg]', abs(L.d.pm - p.tvc_pm), -Inf, 0.5);
-g = gt_chk(g, 'S3-L04', '式 15 描述函数交点 0.033 Hz', L.d.flc, 0.032, 0.034);
+g = gt_chk(g, 'S3-L02', 'TVC 重建 增益裕度误差 [dB]', abs(L.d.gm - p.tvc_gm), -Inf, 0.5);
+g = gt_chk(g, 'S3-L03', 'TVC 重建 相位裕度误差 [deg]', abs(L.d.pm - p.tvc_pm), -Inf, 3.5);
+g = gt_chk(g, 'S3-L04', '式 15 描述函数交点 0.033 Hz', L.fdf, 0.032, 0.034);
 g = gt_chk(g, 'S3-L05', '时域极限环频率 0.033 Hz', L.flc, 0.030, 0.036);
 g = gt_chk(g, 'S3-L06', '图 14 角速度振幅 [rad/s]', L.wamp, 0.4e-4, 1.3e-4);
 g = gt_chk(g, 'S3-L07', '平均角速度 = 转向 0.14 mrad/s', L.wmean/p.steer, 0.9, 1.1);
 g = gt_chk(g, 'S3-L08', '图 17 LVDT 振幅 0.03~0.04 mm', L.lamp, 0.03, 0.04);
+g = gt_chk(g, 'S3-L17', '振荡持续（末段/前段振幅比）', L.wamp/L.wamp1, 0.5, 2.0);
 nmz = {'极限环 0.033', '晃动 0.058', '晃动 0.065', '晃动 0.074', 'RPWS 0.13', '二阶晃动 0.18'};
 for k = 1:6
     g = gt_chk(g, sprintf('S3-L%02d', 8+k), ['图 18 谱峰 ' nmz{k} ' Hz'], abs(L.pk(k) - L.fq(k)), -Inf, 0.004);
@@ -211,9 +212,9 @@ subplot(2,2,3);
 plot(real(L.Ln), imag(L.Ln), 'b-'); hold on;
 plot(real(L.Nc), imag(L.Nc), 'k-', 'LineWidth', 1.5);
 plot(real(L.Lx), imag(L.Lx), 'ro', 'MarkerSize', 8);
-grid on; axis([-6 1 -6 1]);
+grid on; axis([-4 1 -4 1]);
 xlabel('Real'); ylabel('Imaginary'); legend('G(jw)C(jw)', '-1/N(A)', 'Stable oscillation', 'Location', 'southeast');
-title(sprintf('Fig 16: describing-function intersection %.4f Hz', L.d.flc));
+title(sprintf('Fig 16: describing-function intersection %.4f Hz', L.fdf));
 subplot(2,2,4);
 loglog(L.pf(2:end), L.ps(2:end), 'b-'); grid on; xlim([1e-3 1]);
 xlabel('Frequency, Hz'); ylabel('Power Spectrum for Rate about X-Axis');

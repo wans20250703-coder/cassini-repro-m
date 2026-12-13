@@ -1,44 +1,53 @@
 function o = s3_tlc()
 % S3_TLC SOI 主发动机点火期间 TVC 稳定极限环（论文 IV.C2~C3，图 14~18，式 15）。
-% 回路：双超前滞后补偿 × 等效延迟 × 0.3 Hz/ζ0.5 滚降 × EGA 一阶滞后 0.036 s
-%       × 软支座/推进剂管路间隙（描述函数 N(A)）× 刚体 + 晃动/天线模态。
-% 补偿器参数由 lp_dsn 同时满足论文三项指标求得：TVC 0.23 Hz/9 dB/30 deg，
-% 以及式 (15) 的极限环频率 0.033 Hz（IV.C2 观测值）。
-% 间隙宽度按图 14 的角速度振幅、作动器力臂按图 17 的 LVDT 振幅确定（均为 [R]）。
+% 论文机理：EGA/发动机软支座间隙等非线性 + TVC 算法 + 星体挠性动力学的稳定相互作用。
+% 本模型：
+%   C(s)  ：按论文 TVC 指标（0.23 Hz、9 dB、30 deg）重建的双超前补偿 + 延迟
+%           + 0.3 Hz/ζ0.5 滚降 + 0.036 s EGA 滞后（lp_dsn/lp_eval）
+%   N(A)  ：软支座间隙描述函数（df_bl）
+%   GSC(s)：刚体 1/(I s^2) × 一阶高 g 晃动的零极点对（摆模型：反共振 fz、共振 fp）
+%           fp = 0.058 Hz 取图 18 的晃动峰；fz、阻尼为 [R]，由式 (15) 极限环频率 0.033 Hz 定出
+%   其余晃动 0.065/0.074 Hz、RPWS 0.13 Hz、二阶晃动 0.18 Hz 以弱耦合模态加入（图 18 谱峰）。
+% 时域仿真验证描述函数预测的振荡是稳定且持续的（不是会在 2 min 内衰减的晃动）。
 p = cas_prm();
 I = p.I(1,1);
 F = p.F_me; La = 0.90;                 % R：沿用 Python 版发动机摆心至质心距离
-d = lp_dsn('tvc', p.tvc_bw, p.tvc_gm, p.tvc_pm, 0.033);
+d = lp_dsn('tvc', p.tvc_bw, p.tvc_gm, p.tvc_pm);
 Kc = d.K*I/(F*La);
-rA = d.rlc;
-o.d = d; o.rA = rA;
-fn = logspace(log10(0.005), log10(0.5), 800)';
-o.fn = fn;
-o.Ln = lp_eval(d, fn);
+fz = 0.0331; zz = 0.02; fp = 0.058; zp = 0.05;     % fz、zz、zp 为 [R]
+Hs = @(f) slh(f, fz, zz, fp, zp);
+Lf = @(f) lp_eval(d, f).*Hs(f);
+[fx, rx] = df_x(Lf, 0.01, 0.2);
+o.d = d; o.fdf = fx(1); o.rA = rx(1); o.fz = fz; o.fp = fp;
+fn = logspace(log10(0.01), log10(0.5), 1500)';
+o.fn = fn; o.Ln = Lf(fn);
 rg = logspace(log10(1.0005), 3, 2000)';
 o.Nc = -1./df_bl(rg);
-o.Lx = lp_eval(d, d.flc);
+o.Lx = Lf(o.fdf);
 % 时域仿真
 dt = 0.02; tf = p.t_soi;
 n = round(tf/dt) + 1;
-ga = 3.6e-4;                          % R：EGA 输出基波幅值（使图 14 角速度振幅约 0.8e-4 rad/s）
-b = ga/rA;                            % 单侧间隙
-ra = 0.035e-3/ga;                     % R：作动器力臂，使 LVDT 振幅为图 17 的约 0.035 mm
-fm = [0.058 0.065 0.074 0.13 0.18];   % P：图 18 观测到的晃动与 RPWS 频率
-zm = [0.02 0.02 0.02 0.005 0.02];     % R
-cm = [1.0 0.8 1.6 0.3 0.5]*1e-2;      % R：模态反作用系数
-km = [0.10 0.10 0.10 0.02 0.05];      % R：基础加速度耦合
+ga = 2.0e-4;                          % R：间隙输入基波幅值（按图 14 角速度振幅取）
+b = ga/o.rA;                          % 单侧间隙
+ra = 0.035e-3/ga;                     % R：作动器力臂（使 LVDT 振幅为图 17 的约 0.035 mm）
+wz = 2*pi*fz; wp = 2*pi*fp;
+ha = wp^2/wz^2;
+hb1 = 2*ha*(zz*wz - zp*wp); hb0 = wp^2*(1 - ha);
+fm = [0.065 0.074 0.13 0.18];         % P：图 18 其余谱峰频率
+zm = [0.02 0.02 0.005 0.02];          % R
+cm = [0.8 1.2 0.3 0.5]*1e-2;          % R：模态反作用系数
+km = [0.10 0.10 0.02 0.05];           % R：基础加速度耦合
 wm = 2*pi*fm;
-q = zeros(5,1); qd = zeros(5,1);
-th = 0; w = 0; y1 = 0; y2 = 0; r1 = 0; r2 = 0; gc = 0; ge = 0;
+q = zeros(4,1); qd = zeros(4,1);
+th = 0; w = 0; y1 = 0; y2 = 0; r1 = 0; r2 = 0; gc = 0; ge = 0; s1 = 0; s2 = 0;
 nd = max(round(d.tau/dt), 0);
 bf = zeros(nd + 1, 1);
 aw = 1 - exp(-d.wp*dt);
 ae = 1 - exp(-dt/p.ega_tau);
 wr = 2*pi*p.tvc_rf; zr = p.tvc_rz;
 c1 = d.wp/d.wz; c2 = 1 - c1;
-z = rnd_n(6*n, 2005);
-z = reshape(z, 6, n);
+z = rnd_n(5*n, 2005);
+z = reshape(z, 5, n);
 dc = 25;
 ns = floor((n-1)/dc) + 1;
 o.t = zeros(ns,1); o.w = zeros(ns,1); o.g = zeros(ns,1); o.lv = zeros(ns,1); o.e = zeros(ns,1);
@@ -64,11 +73,14 @@ for k = 1:n
     elseif gc - ge < -b
         ge = gc + b;
     end
-    ra_ = (F*La*ge - sum(cm(:).*q))/I + 2e-8*z(6,k);
-    qdd = -2*zm(:).*wm(:).*qd - wm(:).^2.*q - km(:)*ra_ + 3e-6*z(1:5,k);
+    u = F*La*ge/I + 2e-8*z(5,k);
+    s2 = s2 + dt*(u - 2*zp*wp*s2 - wp^2*s1);
+    s1 = s1 + dt*s2;
+    ar = ha*u + hb0*s1 + hb1*s2 - sum(cm(:).*q)/I;
+    qdd = -2*zm(:).*wm(:).*qd - wm(:).^2.*q - km(:)*ar + 3e-6*z(1:4,k);
     qd = qd + dt*qdd;
     q = q + dt*qd;
-    w = w + dt*ra_;
+    w = w + dt*ar;
     th = th + dt*w;
 end
 o.b = b; o.ra = ra; o.ga = ga;
@@ -78,25 +90,33 @@ ie = o.t >= 5100;
 x = o.w(ie) - mean(o.w(ie));
 nx = numel(x);
 X = abs(fft(x.*hann_w(nx)));
-fx = (0:nx-1)'/(nx*ts);
-sb = fx > 0.015 & fx < 0.06;
+fq = (0:nx-1)'/(nx*ts);
+sb = fq > 0.015 & fq < 0.05;
 [~, kx] = max(X.*sb);
-o.flc = fx(kx);
+o.flc = fq(kx);
 o.wamp = max(abs(bp(o.w(ie), ts, o.flc)));
 o.wmean = mean(o.w(ie));
 o.lamp = max(abs(bp(o.lv(ie), ts, o.flc)));
-o.gamp = max(abs(bp(o.g(ie), ts, o.flc)));
+% 振荡持续性：前段（600~1200 s）与末段振幅之比
+i1 = o.t >= 600 & o.t <= 1200;
+o.wamp1 = max(abs(bp(o.w(i1), ts, o.flc)));
 % 全程功率谱（图 18，Welch 平均）
 [o.pf, o.ps] = wpsd(o.w - mean(o.w), ts, 1024);
-fq = [0.033 fm];
-o.pk = zeros(size(fq));
-for k = 1:numel(fq)
-    m = o.pf >= fq(k) - 0.006 & o.pf <= fq(k) + 0.006;
+o.fq = [0.033 0.058 fm];
+o.pk = zeros(size(o.fq));
+for k = 1:numel(o.fq)
+    m = o.pf >= o.fq(k) - 0.006 & o.pf <= o.fq(k) + 0.006;
     ff = o.pf(m); pp = o.ps(m);
     [~, j] = max(pp);
     o.pk(k) = ff(j);
 end
-o.fq = fq;
+
+
+function H = slh(f, fz, zz, fp, zp)
+% 晃动摆模型的零极点对（静增益 1）。
+s = 1i*2*pi*f(:);
+wz = 2*pi*fz; wp = 2*pi*fp;
+H = (s.^2/wz^2 + 2*zz*s/wz + 1)./(s.^2/wp^2 + 2*zp*s/wp + 1);
 
 
 function w = hann_w(n)

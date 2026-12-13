@@ -5,7 +5,8 @@ function o = s3_rly(c)
 %         ac 推力器角加速度、ad(t) 等效扰动角加速度函数、tf 时长、th0/w0 初值、kick 扰动事件。
 % APWA 规则（IV.B3）：
 %   两侧极限环（越过另一侧死区）：本侧脉宽乘 0.6，死区展宽一步（最多 nst 步）；
-%   单侧极限环：脉宽乘 Factor = (sqrt(L2)+sqrt(L3))/(sqrt(L1)+sqrt(L2))，L 为按双侧死区宽度归一化的偏移；
+%   单侧极限环：脉宽乘 Factor = (sqrt(L2)+sqrt(L3))/(sqrt(L1)+sqrt(L2))，L 为按双侧死区宽度归一化的偏移，
+%   L3 = FNLC（发射时 sqrt(0.75)，A7.7.6 起 sqrt(0.5)）；
 %   脉宽限于 [7, 125] ms；误差回到 80% 名义死区内时恢复名义死区。
 dt = 0.125;
 N = round(c.tf/dt) + 1;
@@ -18,7 +19,9 @@ Lh = nan(2, 2);                  % 每侧最近两次偏移
 ls = 0;                          % 上次点火所在侧（+1/-1）
 dp = 0;                          % 本次弧段到达的最深位置
 hr = false; np = 0; n2 = 0; ton = 0;
-whi = 5e-6;
+whi = 2e-5;
+% 推力器脉冲重复性 ±20%（IV.B3），按 1 sigma = 10% 的截断正态取样
+pv = min(max(0.1*rnd_n(N, 4242), -0.2), 0.2);
 for k = 1:N-1
     a = th(k); v = w(k);
     for j = 1:size(c.kick, 1)
@@ -34,8 +37,8 @@ for k = 1:N-1
         wd = -sign(a)*2e-6;
         if abs(a) < 0.5*c.db && abs(v) < whi
             hr = false;
-        elseif abs(v - wd) > c.ac*0.125
-            u = -sign(v - wd)*0.125;
+        elseif abs(v - wd) > 0.5*c.ac*0.007
+            u = -sign(v - wd)*min(max(abs(v - wd)/c.ac, 0.007), 0.125);
         end
     else
         if ls ~= 0
@@ -57,7 +60,7 @@ for k = 1:N-1
             elseif ls == b
                 Lh(:, ib) = [Lh(2, ib); (c.db + dp)/(2*c.db)];
                 if all(isfinite(Lh(:, ib)))
-                    fc = (sqrt(Lh(2,ib)) + c.L3)/(sqrt(Lh(1,ib)) + sqrt(Lh(2,ib)));
+                    fc = (sqrt(Lh(2,ib)) + sqrt(c.L3))/(sqrt(Lh(1,ib)) + sqrt(Lh(2,ib)));
                     wid(ib) = wid(ib)*fc;
                 end
             end
@@ -74,7 +77,7 @@ for k = 1:N-1
     end
     pw(k) = u; dbe(k) = de;
     acc = c.ad(t(k));
-    w(k+1) = v + u*c.ac + dt*acc;
+    w(k+1) = v + u*c.ac*(1 + pv(k)) + dt*acc;
     th(k+1) = a + dt*v + 0.5*dt*dt*acc;
 end
 dbe(N) = de;

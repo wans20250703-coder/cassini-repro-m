@@ -2,9 +2,9 @@ function r = s3_prb()
 % S3_PRB Huygens 探测器释放全过程，按论文图 13 与 IV.B4 复现
 % （SCET 2004-360T01:40 ~ 02:20，t=0 对应 01:40:00）。
 % 修改 Fable5.2 版的理由：
-%   1) 原模型禁控期三轴同比例衰减；图 13 中 X 轴角速度 5 min 内由约 -12.5 增至
-%      -13.3 mrad/s，只有 Y 轴由约 8 降至 2 mrad/s。按动量守恒的能量耗散
-%      （晃动阻尼）建模即可同时得到这两个现象：能量耗散使自旋趋向最大惯量轴 X。
+%   1) 原模型禁控期三轴同比例衰减；图 13 中 X 轴角速度 5 min 内基本不变（-12.5~-13.3 mrad/s），
+%      只有 Y 轴由约 8 降至 2 mrad/s（正文：利用推进剂晃动消耗翻滚角速度）。
+%      因此禁控期按欧拉方程 + Y/Z 轴等效晃动阻尼建模，X 轴不加阻尼。
 %   2) 原模型 RCS 力矩上限 0.16 N.m，与 IV.B1 的推力器机动加速度限
 %      [98 81 201] urad/s^2 矛盾；图 13 中 X 轴消旋斜率约 95 urad/s^2，正好对应该限值。
 % 时间线：
@@ -25,10 +25,10 @@ v1 = [0.133; 0.971; 0]; t1 = 450;
 tr = 1200; ti = 300;
 pk = [-0.83; 0.44; 0.106]*pi/180;          % P：释放瞬间峰值角速度（符号取自图 13）
 w0 = [-12.6e-3; 6.0e-3; 1.85e-3];          % R：图 13 释放后刚体角速度
-ky = I(2,2)*log(6.0/2.0)/ti;               % R：使 Y 轴 5 min 内 6 -> 2 mrad/s 的耗散系数
+kd = log(6.0/2.0)/ti*[0; 1; 1];             % R：Y/Z 等效晃动阻尼，使 Y 轴 5 min 内 6 -> 2 mrad/s
 ps = -3.666e-3;                             % P：视轴保护自旋
 % 回程机动（图 13：X -2.5、Y -2.2 mrad/s，至 02:15 结束）
-vr = [-2.5e-3; -2.2e-3; 0]; t3 = 1650;
+vr = [-2.5e-3; -2.2e-3; 0]; t3 = 1665;
 [e1, s1w, s1a] = eax(v1, wl, al);
 er = vr/norm(vr);
 s3a = min(al(1:2)./abs(er(1:2)));
@@ -46,15 +46,13 @@ for k = 1:N-1
         if md == 0
             w = w0; md = 1;
         end
-        H = I*w;
-        td_ = ky*(H*(H'*w)/(H'*H) - w);
-        wd = I\(-cross(w, H) + td_);
+        wd = I\(-cross(w, I*w)) - kd.*w;
         w = w + dt*wd;
         a = zeros(3,1);
     elseif md < 3
         md = 2;
         wt = [0; 0; ps];
-        a = min(max(-0.05*(w - wt), -al), al);
+        a = min(max(-0.5*(w - wt), -al), al);
         w = w + dt*a;
         tq(k,:) = (I*a)';
         if abs(w(1)) < 0.01*pi/180 && abs(w(2)) < 0.01*pi/180 && isnan(td)
@@ -65,7 +63,7 @@ for k = 1:N-1
         end
     else
         if abs(w(3)) > 1e-9 && isnan(tz)
-            a = [-0.05*w(1:2); -sign(w(3))*min(al(3), abs(w(3))/dt)];
+            a = [-0.5*w(1:2); -sign(w(3))*min(al(3), abs(w(3))/dt)];
             a(1:2) = min(max(a(1:2), -al(1:2)), al(1:2));
             w = w + dt*a;
             if abs(w(3)) < 1e-6
@@ -103,9 +101,9 @@ r.zs = max(abs(rt(iz,3) - ps));
 [~, ~, T3] = trp(th3, s3w, s3a, 0);
 r.tlink = (tz + T3 - tr)/60;
 r.amax = max(max(abs(ac(t >= tr + ti, :)) - repmat(al', sum(t >= tr + ti), 1)));
-H1 = I*rt(ir+1,:)'; H2 = I*rt(ie,:)';
-r.herr = abs(norm(H2) - norm(H1))/norm(H1);
+H1 = I*rt(ir+1,:)';
 r.hmag = norm(H1);
+r.xin = [min(abs(rt(ir+1:ie,1))) max(abs(rt(ir+1:ie,1)))];
 r.max_tq = max(abs(tq(:)));
 
 

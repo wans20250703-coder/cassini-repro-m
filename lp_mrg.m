@@ -1,6 +1,6 @@
 function m = lp_mrg(d, bw)
 % LP_MRG 数值求重建回路的穿越频率、相位裕度和增益裕度。
-f = logspace(log10(bw) - 3, log10(bw) + 2, 20001)';
+f = logspace(log10(bw) - 3, log10(bw) + 2, 5001)';
 L = lp_eval(d, f);
 mg = 20*log10(abs(L));
 ph = unwrap(angle(L))*180/pi;
