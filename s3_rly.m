@@ -18,7 +18,7 @@ wid = [0.007 0.007];             % 两侧当前脉宽 [负侧 正侧]
 Lh = nan(2, 2);                  % 每侧最近两次偏移
 ls = 0;                          % 上次点火所在侧（+1/-1）
 dp = 0;                          % 本次弧段到达的最深位置
-hr = false; np = 0; n2 = 0; ton = 0;
+hr = false; np = 0; n2 = 0; ton = 0; arm = true;
 whi = 2e-5;
 % 推力器脉冲重复性 ±20%（IV.B3），按 1 sigma = 10% 的截断正态取样
 pv = min(max(0.1*rnd_n(N, 4242), -0.2), 0.2);
@@ -44,13 +44,20 @@ for k = 1:N-1
         if ls ~= 0
             dp = max(dp, -ls*a);
         end
+        if ls ~= 0 && ls*v < 0
+            arm = true;
+        end
         b = 0;
         if a >= de && v > 0
             b = 1;
         elseif a <= -de && v < 0
             b = -1;
         end
-        if b ~= 0
+        if b ~= 0 && ~arm && b == ls
+            % 同一次越界内脉冲不足以反向：按当前脉宽补发，不更新 APWA
+            ib = (b + 3)/2;
+            u = -b*wid(ib);
+        elseif b ~= 0
             ib = (b + 3)/2;
             if ls == -b
                 wid(ib) = 0.6*wid(ib);
@@ -66,7 +73,7 @@ for k = 1:N-1
             end
             wid(ib) = min(max(wid(ib), 0.007), 0.125);
             u = -b*wid(ib);
-            ls = b; dp = -c.db;
+            ls = b; dp = -c.db; arm = false;
         end
     end
     if abs(a) < 0.8*c.db
