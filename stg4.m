@@ -107,21 +107,22 @@ csv_w(fullfile(dd, 'stage4_hga_calibration.csv'), {'x_offset_rad','y_offset_rad'
 Mg = reshape(h.ms, 21, 21).';
 Fg = reshape(h.fs, 21, 21).';
 f = fig_new(11, 4.8);
-subplot(1,2,1);
+axes('Position', [0.07 0.12 0.36 0.74]);
 contourf(h.GX, h.GY, Mg, 20, 'LineStyle', 'none'); hold on;
 plot(h.tc(1)/mr, h.tc(2)/mr, 'wx', 'MarkerSize', 9, 'LineWidth', 2);
 title('Measured HGA raster'); xlabel('X offset [mrad]'); ylabel('Y offset [mrad]');
 legend('raster', 'Injected center');
 cb = colorbar; ylabel(cb, 'Signal [dBm]');
-subplot(1,2,2);
+axes('Position', [0.56 0.12 0.36 0.74]);
 contourf(h.GX, h.GY, Fg, 20, 'LineStyle', 'none'); hold on;
 plot(h.fc(1)/mr, h.fc(2)/mr, 'r+', 'MarkerSize', 10, 'LineWidth', 2);
 title('Quadratic pattern fit'); xlabel('X offset [mrad]'); ylabel('Y offset [mrad]');
 legend('fit', 'Fitted center');
 cb = colorbar; ylabel(cb, 'Signal [dBm]');
 colormap(parula_like());
-annotation(f, 'textbox', [0 0.94 1 0.06], 'String', 'Stage 4-4: HGA electrical-boresight calibration', ...
-    'HorizontalAlignment', 'center', 'LineStyle', 'none', 'FontSize', 11);
+ax0 = axes('Position', [0 0 1 1], 'Visible', 'off');
+text(0.5, 0.95, 'Stage 4-4: HGA electrical-boresight calibration', 'Parent', ax0, ...
+    'HorizontalAlignment', 'center', 'FontSize', 12, 'FontWeight', 'bold');
 fig_sav(f, fullfile(fd, 'stage4_hga_calibration.png'));
 
 
