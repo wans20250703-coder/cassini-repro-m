@@ -10,12 +10,16 @@ Gimbal at burn end: 2.805 deg (required 2.841 deg)
 Peak attitude error: 0.573 deg; at burn end -0.525 deg
 Burn dV: 1.317 m/s (along burn axis 1.315, lateral 0.076)
 Thrust direction at burn end: 3.33 deg from burn axis
-视频帧 50 / 367
-视频帧 100 / 367
-视频帧 150 / 367
-视频帧 200 / 367
-视频帧 250 / 367
-视频帧 300 / 367
-视频帧 350 / 367
+视频帧 50 / 551
+视频帧 100 / 551
+视频帧 150 / 551
+视频帧 200 / 551
+视频帧 250 / 551
+视频帧 300 / 551
+视频帧 350 / 551
+视频帧 400 / 551
+视频帧 450 / 551
+视频帧 500 / 551
+视频帧 550 / 551
 Octave 无 VideoWriter：帧序列在 /home/runner/work/cassini-repro-m/cassini-repro-m/tvc_demo/out/frames，用 ffmpeg 合成：
-  ffmpeg -framerate 20 -i f%04d.png -c:v libx264 -pix_fmt yuv420p tvc_sep.mp4
+  ffmpeg -framerate 25 -i f%04d.png -c:v libx264 -pix_fmt yuv420p tvc_sep.mp4
