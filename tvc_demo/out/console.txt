@@ -1,0 +1,21 @@
+设计 TVC 补偿器（lp_dsn，与 Stage 2 相同）...
+TVC：BW 0.230 Hz，GM 8.99 dB，PM 36.2 deg
+TVC design: BW 0.230 Hz, GM 8.99 dB, PM 36.2 deg
+Mass before/after separation: 3673.7 / 3353.7 kg
+CoM shift: 0.124 m to +X; required gimbal angle atan(s/La) = 2.841 deg
+Pitch inertia before/after: 8157.3 / 7535.3 kg.m^2
+Disturbance torque at ignition: -54.8 N.m
+Peak gimbal angle: 4.31 deg (limit 6.0 deg)
+Gimbal at burn end: 2.805 deg (required 2.841 deg)
+Peak attitude error: 0.573 deg; at burn end -0.525 deg
+Burn dV: 1.317 m/s (along burn axis 1.315, lateral 0.076)
+Thrust direction at burn end: 3.33 deg from burn axis
+视频帧 50 / 367
+视频帧 100 / 367
+视频帧 150 / 367
+视频帧 200 / 367
+视频帧 250 / 367
+视频帧 300 / 367
+视频帧 350 / 367
+Octave 无 VideoWriter：帧序列在 /home/runner/work/cassini-repro-m/cassini-repro-m/tvc_demo/out/frames，用 ffmpeg 合成：
+  ffmpeg -framerate 20 -i f%04d.png -c:v libx264 -pix_fmt yuv420p tvc_sep.mp4
