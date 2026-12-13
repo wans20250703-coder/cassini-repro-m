@@ -214,7 +214,9 @@ csv_w(fullfile(dd, 'stage4_iru_calibration.csv'), {'axis','sf_true','sf_est','bi
 fprintf('--- 4.7 星敏感器标定（IV.E4，图 27） ---\n');
 v = s4_sru();
 g = gt_chk(g, 'S4-R01', '像元角分辨率 255.6 urad x 1024 = 15 deg', v.fov, 14.9, 15.1);
-g = gt_chk(g, 'S4-R02', '焦距误差估计偏差 [um]', abs(v.dfe - v.df)*1e6, -Inf, 1);
+% 25 颗星、0.1 像元质心噪声下焦距估计的理论精度为 v.sig，门限取 3 sigma（论文只给 <9 um）
+fprintf('信息：焦距估计理论 1 sigma %.2f um\n', v.sig*1e6);
+g = gt_chk(g, 'S4-R02', '焦距误差估计偏差 / 理论 1 sigma', abs(v.dfe - v.df)/v.sig, -Inf, 3);
 g = gt_chk(g, 'S4-R03', '焦距误差 <9 um', abs(v.dfe)*1e6, -Inf, 9);
 g = gt_chk(g, 'S4-R04', '修正后残差均为亚像元', max(v.er2), -Inf, v.ifv);
 g = gt_chk(g, 'S4-R05', '修正后多数残差 <100 urad', mean(v.er2 < 100e-6), 0.8, 1);

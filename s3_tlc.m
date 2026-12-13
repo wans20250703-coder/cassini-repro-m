@@ -46,11 +46,18 @@ o.d = d;
 fs = logspace(log10(0.005), log10(p.tvc_bw), 4000)';
 Ls = lp_eval(d, fs);
 ph = unwrap(angle(Ls));
-k = find(abs(angle(-Ls)) < 0.02 & abs(Ls) > 1, 1);
+ea = angle(-Ls);
+k = find(sign(ea(1:end-1)) ~= sign(ea(2:end)) & abs(ea(1:end-1)) < pi/2 & abs(Ls(1:end-1)) > 1, 1);
 if isempty(k)
-    [~, k] = min(abs(angle(-Ls)) + 10*(abs(Ls) <= 1));
+    [~, k] = min(abs(ea) + 10*(abs(Ls) <= 1));
+    o.fdf = fs(k); o.Lx = Ls(k);
+else
+    % 相邻两点线性插值求 -180 deg 穿越
+    r = ea(k)/(ea(k) - ea(k+1));
+    o.fdf = 10^(log10(fs(k)) + r*(log10(fs(k+1)) - log10(fs(k))));
+    o.Lx = lp_eval(d, o.fdf);
 end
-o.fdf = fs(k); o.Lx = Ls(k); o.lgm = 20*log10(abs(Ls(k)));
+o.lgm = 20*log10(abs(o.Lx));
 n0 = 0.05;                            % R：软支座相对刚度
 Ns = 1/abs(o.Lx);
 rr = logspace(0, 3, 6000)';
@@ -69,7 +76,8 @@ dd = A/o.rA;                          % 间隙
 ra = 0.035e-3/A;                      % R：作动器 LVDT 每弧度位移（使图 17 振幅约 0.035 mm）
 fm = [0.058 0.065 0.074 0.13 0.18];   % P：图 18 观测到的晃动与 RPWS 频率
 zm = [0.02 0.02 0.02 0.005 0.02];     % R
-cm = [1.0 0.8 1.6 0.3 0.5]*1e-2;      % R：模态反作用系数
+cm = [1.0 0.8 1.6 0.3 0.5]*10;        % R：模态反作用系数（使图 18 晃动/RPWS 谱峰可见）
+qf = [1 2 2 5 5]'*1e-4;               % R：推力脉动对各模态的随机激励
 km = [0.10 0.10 0.10 0.02 0.05];      % R：基础加速度耦合
 wm = 2*pi*fm;
 q = zeros(5,1); qd = zeros(5,1);
@@ -118,7 +126,7 @@ for k = 1:n
     r1 = r1 + dt*r2;
     gc = ea*gc + eb*(r1 + rp); rp = r1;
     ar = (F*La*ge - sum(cm(:).*q))/I + 2e-8*z(6,k);
-    qdd = -2*zm(:).*wm(:).*qd - wm(:).^2.*q - km(:)*ar + 3e-6*z(1:5,k);
+    qdd = -2*zm(:).*wm(:).*qd - wm(:).^2.*q - km(:)*ar + qf.*z(1:5,k);
     qd = qd + dt*qdd;
     q = q + dt*qd;
     w = w + dt*ar;

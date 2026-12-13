@@ -32,10 +32,14 @@ rm = (xm - 512).*cos(az) + (ym - 512).*sin(az);
 dfe = (rp*pix./fn(rp))\ra;
 for gn = 1:8
     rc = fwd(rp, ang, fn, dfe, pix);
+% 估计的理论 1 sigma：0.1 像元质心噪声 / sqrt(sum J^2)
+r.sig = 0.1/sqrt(sum(J.^2));
     J = (fwd(rp, ang, fn, dfe + 1e-8, pix) - rc)/1e-8;
     dfe = dfe + J\(rm - rc);
 end
 rc = fwd(rp, ang, fn, dfe, pix);
+% 估计的理论 1 sigma：0.1 像元质心噪声 / sqrt(sum J^2)
+r.sig = 0.1/sqrt(sum(J.^2));
 ex2 = (xm - (512 + rc.*cos(az)))*ifv; ey2 = (ym - (512 + rc.*sin(az)))*ifv;
 er2 = sqrt(ex2.^2 + ey2.^2);
 r.x0 = x0; r.y0 = y0; r.ex = ex; r.ey = ey; r.er = er; r.er2 = er2;
