@@ -135,40 +135,41 @@ f = figure('Visible', vis(), 'Color', 'w', 'Units', 'pixels', 'Position', [50 50
     'PaperUnits', 'inches', 'PaperPosition', [0 0 14 9], 'PaperPositionMode', 'manual');
 t = r.t; tb = [c.tig c.tig + c.tb];
 subplot(2,3,1);
-plot(t, r.dl*180/pi, 'b-', 'LineWidth', 1.5); hold on;
-plot(t, r.dq*180/pi, 'r--', 'LineWidth', 1.2);
-shade(tb, ylim_(r.dl*180/pi, r.dq*180/pi)); grid on;
-xlabel('Time (s)'); ylabel('Gimbal angle (deg)');
-legend('Engine gimbal \delta', 'Required atan(s/L_a)', 'Location', 'southeast');
+shade(tb, ylim_(r.dl*180/pi, r.dq*180/pi));
+h1 = plot(t, r.dl*180/pi, 'b-', 'LineWidth', 1.5);
+h2 = plot(t, r.dq*180/pi, 'r--', 'LineWidth', 1.2);
+grid on; xlabel('Time (s)'); ylabel('Gimbal angle (deg)');
+legend([h1 h2], 'Engine gimbal angle', 'Required atan(s/L_a)', 'Location', 'southeast');
 title('Engine gimbal swings to the new CoM');
 subplot(2,3,2);
-plot(t, r.th*180/pi, 'b-', 'LineWidth', 1.5); hold on;
-shade(tb, ylim_(r.th*180/pi, 0)); grid on;
-xlabel('Time (s)'); ylabel('Attitude \theta (deg)');
+shade(tb, ylim_(r.th*180/pi, 0));
+plot(t, r.th*180/pi, 'b-', 'LineWidth', 1.5);
+grid on; xlabel('Time (s)'); ylabel('Attitude (deg)');
 title('Spacecraft attitude error');
 subplot(2,3,3);
-plot(t, r.tau, 'b-', 'LineWidth', 1.5); hold on;
-shade(tb, ylim_(r.tau, 0)); grid on;
-xlabel('Time (s)'); ylabel('Torque about CoM (N.m)');
+shade(tb, ylim_(r.tau, 0));
+plot(t, r.tau, 'b-', 'LineWidth', 1.5);
+grid on; xlabel('Time (s)'); ylabel('Torque about CoM (N.m)');
 title('Thrust torque about the new CoM');
 subplot(2,3,4);
-plot(t, r.thr*180/pi.*r.on, 'b-', 'LineWidth', 1.5); hold on;
-shade(tb, ylim_(r.thr*180/pi.*r.on, 0)); grid on;
-xlabel('Time (s)'); ylabel('Thrust direction (deg)');
-title('Thrust direction from burn axis (inertial)');
+shade(tb, ylim_(r.thr*180/pi.*r.on, 0));
+plot(t, r.thr*180/pi.*r.on, 'b-', 'LineWidth', 1.5);
+grid on; xlabel('Time (s)'); ylabel('Thrust direction (deg)');
+title('Thrust direction from burn axis');
 subplot(2,3,5);
-plot(t, r.vz, 'b-', t, r.vx*10, 'r-', 'LineWidth', 1.5); hold on;
-shade(tb, ylim_(r.vz, r.vx*10)); grid on;
-xlabel('Time (s)'); ylabel('Velocity (m/s)');
-legend('V_z (burn axis)', 'V_x x10 (lateral)', 'Location', 'northwest');
-title(sprintf('Orbit maneuver: \\DeltaV = %.2f m/s', r.vz(end)));
+shade(tb, ylim_(r.vz, r.vx*10));
+h1 = plot(t, r.vz, 'b-', 'LineWidth', 1.5);
+h2 = plot(t, r.vx*10, 'r-', 'LineWidth', 1.5);
+grid on; xlabel('Time (s)'); ylabel('Velocity (m/s)');
+legend([h1 h2], 'V_z (burn axis)', 'V_x x10 (lateral)', 'Location', 'northwest');
+title(sprintf('Orbit maneuver: dV = %.2f m/s', r.vz(end)));
 subplot(2,3,6);
-plot(r.x, r.z, 'b-', 'LineWidth', 1.5); hold on;
-plot(r.xc, r.zc, 'm-', 'LineWidth', 1.5);
+h1 = plot(r.x, r.z, 'b-', 'LineWidth', 1.5); hold on;
+h2 = plot(r.xc, r.zc, 'm-', 'LineWidth', 1.5);
 plot(r.x(1), r.z(1), 'ko', r.xc(1), r.zc(1), 'ko');
-grid on; axis equal;
+grid on; xlim([-9 4]); ylim([-1 16]);
 xlabel('X (m)'); ylabel('Z (m)');
-legend('Spacecraft CoM', 'Cylinder', 'Location', 'northwest');
+legend([h1 h2], 'Spacecraft CoM', 'Cylinder', 'Location', 'northwest');
 title('Trajectories (inertial)');
 print(f, '-dpng', '-r96', fullfile(od, 'tvc_sep_curves.png'));
 close(f);
@@ -177,7 +178,7 @@ close(f);
 function vid(r, c, od)
 % 视频：左侧场景（星体、圆柱体、发动机、羽流、质心、推力线），右侧随时间推进的三条曲线。
 % 质心偏移和角度放大 ka 倍显示（真实值很小，肉眼看不出），图中有注明。
-ka = 5; fps = 20;
+ka = 5; fps = 25;
 oc = exist('OCTAVE_VERSION', 'builtin') ~= 0;
 fdir = fullfile(od, 'frames');
 if ~exist(fdir, 'dir')
@@ -205,7 +206,11 @@ for j = 1:numel(ks)
     panels(r, c, k);
     print(f, '-dpng', '-r100', tmp);
     if ~oc
-        writeVideo(vw, imread(tmp));
+        im = imread(tmp);
+        if mod(size(im, 1), 2) == 1
+            im = im([1:end end], :, :);    % MPEG-4 要求偶数高度
+        end
+        writeVideo(vw, im);
     else
         copyfile(tmp, fullfile(fdir, sprintf('f%04d.png', j)));
     end
@@ -273,11 +278,15 @@ if r.on(k)
 end
 % 圆柱体
 cy = [-c.rc-c.Lc/2 -c.rc+c.Lc/2 -c.rc+c.Lc/2 -c.rc-c.Lc/2; -c.Rc -c.Rc c.Rc c.Rc];
+ae = linspace(0, 2*pi, 30);
+ce = [0.12*cos(ae) - c.rc - c.Lc/2; c.Rc*sin(ae)];   % 左端面椭圆，侧视呈圆柱
 if ~sp
     bp(P, R, cy, [0.45 0.75 0.95]);
+    bp(P, R, ce, [0.30 0.55 0.80]);
 else
     Q = [r.xc(k); r.zc(k)];
     bp(Q - [-c.rc; 0], eye(2), cy, [0.45 0.75 0.95]);
+    bp(Q - [-c.rc; 0], eye(2), ce, [0.30 0.55 0.80]);
     if t < c.tsep + 2.5
         quiver(Q(1) - 0.8, Q(2), -1.2, 0, 0, 'Color', [0.45 0.75 0.95], 'LineWidth', 2, 'MaxHeadSize', 2);
     end
@@ -329,7 +338,7 @@ for i = 1:3
     ylabel(lb{i}, 'Color', 'w');
     title(tl{i}, 'Color', 'w');
     if i == 1
-        text(0.5, lo + 0.80*(hi - lo), 'red dashed: angle through new CoM', 'Color', [1 0.5 0.5], 'FontSize', 9);
+        text(0.5, lo + 0.35*(hi - lo), 'red dashed: angle through new CoM', 'Color', [1 0.5 0.5], 'FontSize', 9);
     end
     if i == 3
         xlabel('Time (s)', 'Color', 'w');
@@ -366,9 +375,9 @@ z = -6 + 23*(0.5 + 0.5*tanh(u(201:400)));
 
 
 function shade(tb, yl)
+% 点火时段底色（先画，曲线画在其上）
 fill([tb(1) tb(2) tb(2) tb(1)], [yl(1) yl(1) yl(2) yl(2)], [1 0.9 0.75], 'EdgeColor', 'none');
-ch = get(gca, 'Children');
-set(gca, 'Children', [ch(2:end); ch(1)]);
+hold on;
 ylim(yl);
 
 

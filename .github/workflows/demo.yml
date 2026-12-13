@@ -26,7 +26,7 @@ jobs:
         run: |
           cd tvc_demo/out
           if ls frames/f*.png >/dev/null 2>&1; then
-            ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 tvc_sep.mp4
+            ffmpeg -y -loglevel error -framerate 25 -i frames/f%04d.png -vf pad=1280:720:0:0 -c:v libx264 -pix_fmt yuv420p -crf 18 tvc_sep.mp4
             rm -rf frames
           fi
           ls -la
