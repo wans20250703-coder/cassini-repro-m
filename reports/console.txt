@@ -1,18 +1,8 @@
-warning: using the gnuplot graphics toolkit is discouraged
-
-The gnuplot graphics toolkit is not actively maintained and has a number
-of limitations that are ulikely to be fixed.  Communication with gnuplot
-uses a one-directional pipe and limited information is passed back to the
-Octave interpreter so most changes made interactively in the plot window
-will not be reflected in the graphics properties managed by Octave.  For
-example, if the plot window is closed with a mouse click, Octave will not
-be notified and will not update it's internal list of open figure windows.
-We recommend using the qt toolkit instead.
 ==============================================================================
 卡西尼 AACS 文献复现 MATLAB 版（AIAA 2005-6269）
 ==============================================================================
 运行环境：GNU Octave 6.4.0
-开始时间：2026-12-13 07:01:16
+开始时间：2026-12-13 07:04:42
 数据目录：/home/runner/work/cassini-repro-m/cassini-repro-m/data
 图形目录：/home/runner/work/cassini-repro-m/cassini-repro-m/figures
 
@@ -77,14 +67,7 @@ Stage 1 物理不变量
 --- 1.5 Titan 重力梯度力矩（论文式 36） ---
 [PASS] S1-T01   重力梯度力矩 0.00106         值= 1.060467e-03  范围=[ 1.0500e-03,  1.0700e-03]
 [PASS] S1-T02   远小于气动 0.4 N.m            值= 2.651168e-03  范围=[-Inf,  1.0000e-02]
-[FAIL] 阶段异常：print: figure must be visible or qt toolkit must be used with __gl_window__ property 'on' or QT_OFFSCREEN feature available
-       位置：__opengl_print__ 第 209 行
-       位置：print 第 757 行
-       位置：fig_sav 第 3 行
-       位置：stg1 第 144 行
-       位置：cas_main 第 41 行
-[FAIL] S1-EXC   阶段运行异常                 值=NaN  范围=[ 0.0000e+00,  0.0000e+00]
-耗时 6.8 s
+耗时 5.2 s
 
 ==============================================================================
 Stage 2 SOI/回路/模态
@@ -134,14 +117,7 @@ Stage 2 SOI/回路/模态
 [PASS] S2-36    G6 RPWS 天线 0.13 Hz             值= 2.698269e-04  范围=[-Inf,  2.0000e-02]
 [PASS] S2-37    G7 晃动频率下限              值= 8.912766e-02  范围=[ 5.0000e-02, Inf]
 [PASS] S2-38    G7 晃动频率上限              值= 8.912766e-02  范围=[-Inf,  1.4000e-01]
-[FAIL] 阶段异常：print: figure must be visible or qt toolkit must be used with __gl_window__ property 'on' or QT_OFFSCREEN feature available
-       位置：__opengl_print__ 第 209 行
-       位置：print 第 757 行
-       位置：fig_sav 第 3 行
-       位置：stg2 第 104 行
-       位置：cas_main 第 41 行
-[FAIL] S2-EXC   阶段运行异常                 值=NaN  范围=[ 0.0000e+00,  0.0000e+00]
-耗时 1.3 s
+耗时 2.3 s
 
 ==============================================================================
 Stage 3 非线性控制场景
@@ -152,14 +128,36 @@ Stage 3 非线性控制场景
 [PASS] S3-B03   BOB 最大角速度                值= 3.744742e-05  范围=[-Inf,  3.4907e-04]
 [PASS] S3-B04   BOB 喷气占空比                值= 2.499917e-03  范围=[ 0.0000e+00,  2.5000e-01]
 [PASS] S3-B05   BOB 切换次数                   值= 9.500000e+01  范围=[ 2.0000e+00, Inf]
-[FAIL] 阶段异常：print: figure must be visible or qt toolkit must be used with __gl_window__ property 'on' or QT_OFFSCREEN feature available
-       位置：__opengl_print__ 第 209 行
-       位置：print 第 757 行
-       位置：fig_sav 第 3 行
-       位置：stg3 第 31 行
-       位置：cas_main 第 41 行
-[FAIL] S3-EXC   阶段运行异常                 值=NaN  范围=[ 0.0000e+00,  0.0000e+00]
-耗时 1.5 s
+--- 3.2 RWAC 四元数机动 ---
+[PASS] S3-R01   RWAC 终端误差 <=30 urad        值= 5.614649e-08  范围=[-Inf,  3.0000e-05]
+[PASS] S3-R02   RWAC 末 60 s RMS                  值= 2.215406e-07  范围=[-Inf,  2.0000e-06]
+[PASS] S3-R03   RWAC 最大角速度               值= 1.441591e-03  范围=[-Inf,  2.6180e-03]
+[PASS] S3-R04   体轴力矩                       值= 6.823697e-02  范围=[-Inf,  1.8000e-01]
+[PASS] S3-R05   单轮力矩 <=0.1 N.m             值= 9.702616e-02  范围=[-Inf,  1.0000e-01]
+[PASS] S3-R06   轮动量 <=30 N.m.s               值= 9.458465e+00  范围=[-Inf,  3.0000e+01]
+[PASS] S3-R07   四元数模长误差              值= 2.220446e-16  范围=[-Inf,  1.0000e-09]
+[PASS] S3-R08   稳定时刻 [300,400] s           值= 3.000000e+02  范围=[ 3.0000e+02,  4.0000e+02]
+--- 3.3 TVC 执行机构、晃动与挠性 ---
+[PASS] S3-T01   EGA 时间常数 0.036 s           值= 3.600000e-02  范围=[ 3.2400e-02,  3.9600e-02]
+[PASS] S3-T02   晃动谱峰 0.05~0.14 Hz          值= 8.888790e-02  范围=[ 5.0000e-02,  1.4000e-01]
+[PASS] S3-T03   挠性谱峰 0.7 Hz                值= 6.999922e-01  范围=[ 6.8600e-01,  7.1400e-01]
+[PASS] S3-T04   TVC 末段峰值                   值= 6.507424e-05  范围=[-Inf,  5.0000e-04]
+[PASS] S3-T05   EGA 摆角饱和                   值= 2.610032e-05  范围=[-Inf,  3.4907e-02]
+[PASS] S3-T06   TVC 最大角速度                值= 1.548429e-05  范围=[-Inf,  2.6180e-03]
+--- 3.4 Huygens 探测器释放 ---
+[PASS] S3-P01   探测器质量 320 kg             值= 3.200000e+02  范围=[ 3.1900e+02,  3.2100e+02]
+[PASS] S3-P02   分离速度 0.39 m/s              值= 3.900000e-01  范围=[ 3.8000e-01,  4.0000e-01]
+[PASS] S3-P03   探测器自旋 8.1 rpm            值= 8.100000e+00  范围=[ 8.0000e+00,  8.2000e+00]
+[PASS] S3-P04   初始角速度模 0.95 deg/s      值= 9.453761e-01  范围=[ 9.3000e-01,  9.7000e-01]
+[PASS] S3-P05   消旋完成时刻                 值= 4.888500e+02  范围=[ 3.0000e+02,  9.6000e+02]
+[PASS] S3-P06   末端 X/Y 角速度               值= 3.340657e-05  范围=[-Inf,  1.7453e-04]
+[PASS] S3-P07   末端 Z 自旋误差              值= 4.951803e-10  范围=[-Inf,  2.0000e-04]
+[PASS] S3-P08   RCS 力矩包络                   值= 1.600000e-01  范围=[-Inf,  1.7321e-01]
+--- 3.5 独立复算 ---
+[PASS] S3-X01   锥角复算                       值= 5.473561e+01  范围=[ 5.4736e+01,  5.4736e+01]
+[PASS] S3-X02   安装矩阵 |det|                 值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
+[PASS] S3-X03   EGA 细网格时间常数          值= 3.600000e-02  范围=[ 3.4000e-02,  3.8000e-02]
+耗时 28.0 s
 
 ==============================================================================
 Stage 4 估计器/Titan/HGA
@@ -179,14 +177,34 @@ Stage 4 估计器/Titan/HGA
 [PASS] S4-E12   协方差非负                    值= 9.002665e-12  范围=[ 0.0000e+00, Inf]
 [PASS] S4-E13   HRG 分辨率 0.25 urad            值= 2.500000e-07  范围=[ 2.4900e-07,  2.5100e-07]
 [PASS] S4-E14   SRU 半视场 7.5 deg              值= 1.308997e-01  范围=[ 1.3073e-01,  1.3107e-01]
-[FAIL] 阶段异常：print: figure must be visible or qt toolkit must be used with __gl_window__ property 'on' or QT_OFFSCREEN feature available
-       位置：__opengl_print__ 第 209 行
-       位置：print 第 757 行
-       位置：fig_sav 第 3 行
-       位置：stg4 第 39 行
-       位置：cas_main 第 41 行
-[FAIL] S4-EXC   阶段运行异常                 值=NaN  范围=[ 0.0000e+00,  0.0000e+00]
-耗时 0.9 s
+--- 4.2 SID 暂停期间陀螺外推 ---
+[PASS] S4-S01   末端外推误差 <=5 urad        值= 4.790791e-07  范围=[-Inf,  5.0000e-06]
+[PASS] S4-S02   最大外推误差                 值= 4.815740e-07  范围=[-Inf,  5.5000e-06]
+[PASS] S4-S03   剩余零偏 X                     值= 1.000000e-09  范围=[-Inf,  2.0000e-09]
+[PASS] S4-S04   剩余零偏 Y                     值= 1.000000e-09  范围=[-Inf,  2.0000e-09]
+[PASS] S4-S05   剩余零偏 Z                     值= 5.000000e-10  范围=[-Inf,  2.0000e-09]
+[PASS] S4-S06   误差增长比 360/90 s           值= 2.949001e+00  范围=[ 2.0000e+00,  5.0000e+00]
+--- 4.3 Titan 大气密度反演 ---
+[PASS] S4-T01   阻力系数 2.1±0.1              值= 2.100000e+00  范围=[ 2.0000e+00,  2.2000e+00]
+[PASS] S4-T02   最小相对速度                 值= 5.928000e+03  范围=[ 5.8000e+03,  6.1000e+03]
+[PASS] S4-T03   最大相对速度 6 km/s          值= 6.000000e+03  范围=[ 5.9000e+03,  6.1000e+03]
+[PASS] S4-T04   密度全为正                    值= 1.000000e+00  范围=[ 1.0000e+00, Inf]
+[PASS] S4-T05   密度 RMS 相对误差            值= 6.343975e-03  范围=[-Inf,  1.2000e-02]
+[PASS] S4-T06   力矩正反闭合                 值= 1.401134e-16  范围=[-Inf,  1.0000e-12]
+[PASS] S4-T07   峰值时刻偏移                 值= 3.500000e+00  范围=[-Inf,  2.0000e+01]
+[PASS] S4-T08   最近点密度 6.8e-10            值= 6.800000e-10  范围=[ 5.4000e-10,  7.2000e-10]
+[PASS] S4-T09   剖面对称性                    值= 1.482561e-02  范围=[-Inf,  2.5000e-02]
+--- 4.4 HGA 电轴标定 ---
+[PASS] S4-H01   电轴矢量误差                 值= 1.465000e-06  范围=[-Inf,  5.0000e-05]
+[PASS] S4-H02   电轴 X 误差                    值= 8.235185e-08  范围=[-Inf,  4.0000e-05]
+[PASS] S4-H03   电轴 Y 误差                    值= 1.462683e-06  范围=[-Inf,  4.0000e-05]
+[PASS] S4-H04   二次拟合 RMS [dB]              值= 7.914901e-03  范围=[-Inf,  2.0000e-02]
+[PASS] S4-H05   二次拟合最大误差 [dB]      值= 1.711156e-02  范围=[-Inf,  4.0000e-02]
+[PASS] S4-H06   设计矩阵秩 6                  值= 6.000000e+00  范围=[ 6.0000e+00,  6.0000e+00]
+[PASS] S4-H07   Hessian 最大特征值 <0         值=-4.359840e+05  范围=[-Inf, -1.0000e+00]
+[PASS] S4-H08   拟合峰值信号 -84 dBm         值=-8.399973e+01  范围=[-8.4050e+01, -8.3950e+01]
+[PASS] S4-H09   扫描信号跨度                 值= 3.937939e+00  范围=[ 1.0000e+00, Inf]
+耗时 3.9 s
 
 ==============================================================================
 Stage 5 力矩/消耗/辐射/温度
@@ -202,14 +220,46 @@ Stage 5 力矩/消耗/辐射/温度
 [PASS] S5-G08   力矩 Z 2.03 uN.m                 值= 2.026529e-06  范围=[ 1.9500e-06,  2.1200e-06]
 [PASS] S5-G09   与论文矢量误差              值= 3.825731e-09  范围=[-Inf,  1.0000e-07]
 [PASS] S5-G10   轮系变换行列式              值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
-[FAIL] 阶段异常：print: figure must be visible or qt toolkit must be used with __gl_window__ property 'on' or QT_OFFSCREEN feature available
-       位置：__opengl_print__ 第 209 行
-       位置：print 第 757 行
-       位置：fig_sav 第 3 行
-       位置：stg5 第 44 行
-       位置：cas_main 第 41 行
-[FAIL] S5-EXC   阶段运行异常                 值=NaN  范围=[ 0.0000e+00,  0.0000e+00]
-耗时 0.3 s
+--- 5.2 太阳辐射与 RTG 力矩（论文式 38~40、表 17） ---
+[PASS] S5-R01   太阳力矩拟合系数 158.4     值= 1.584000e+02  范围=[ 1.5830e+02,  1.5850e+02]
+[PASS] S5-R02   RTG X 截距 -1.71                 值=-1.710000e+00  范围=[-1.7200e+00, -1.7000e+00]
+[PASS] S5-R03   1 AU 理论太阳力矩 171.7      值= 1.717000e+02  范围=[ 1.7160e+02,  1.7180e+02]
+[PASS] S5-R04   理论与拟合相差 %            值= 7.746069e+00  范围=[ 7.0000e+00,  8.5000e+00]
+[PASS] S5-R05   HGA 太阳光压 55.3 uN           值= 5.530000e+01  范围=[ 5.5200e+01,  5.5400e+01]
+[PASS] S5-R06   磁强计杆光压 26.7 uN         值= 2.670000e+01  范围=[ 2.6600e+01,  2.6800e+01]
+[PASS] S5-R07   RPWS 修正因子 0.144            值= 1.437188e-01  范围=[ 1.4300e-01,  1.4500e-01]
+[PASS] S5-R08   表 17 矢量闭合                值= 2.220446e-16  范围=[-Inf,  1.0000e-12]
+[PASS] S5-R09   9.055 AU 太阳 X 1.83             值= 1.830000e+00  范围=[ 1.8200e+00,  1.8400e+00]
+[PASS] S5-R10   拟合式与表 17 太阳 X        值= 1.018716e-01  范围=[-Inf,  1.2000e-01]
+[PASS] S5-R11   太阳常数 1353±20              值= 1.353000e+03  范围=[ 1.3330e+03,  1.3730e+03]
+[PASS] S5-R12   光速                             值= 2.997925e+08  范围=[ 2.9978e+08,  2.9980e+08]
+--- 5.3 AACS 消耗量（论文表 13~15） ---
+[PASS] S5-C01   设备开关次数最大占比     值= 2.366667e-01  范围=[-Inf,  3.0000e-01]
+[PASS] S5-C02   推力器开关次数最大占比  值= 2.281575e-01  范围=[ 2.0000e-01,  2.5000e-01]
+[PASS] S5-C03   最常用推力器 Z1A 62287       值= 6.228700e+04  范围=[ 6.2286e+04,  6.2288e+04]
+[PASS] S5-C04   最少用推力器 Y4A 14135       值= 1.413500e+04  范围=[ 1.4134e+04,  1.4136e+04]
+[PASS] S5-C05   RWA-1 开机 26924 h               值= 2.692400e+04  范围=[ 2.6923e+04,  2.6925e+04]
+[PASS] S5-C06   RWA-2 开机 26938 h               值= 2.693800e+04  范围=[ 2.6937e+04,  2.6939e+04]
+[PASS] S5-C07   主任务 RWA-1 日转数限 2.542 值= 2.542000e+00  范围=[ 2.5410e+00,  2.5430e+00]
+[PASS] S5-C08   扩展任务 RWA-2 日转数限 1.601 值= 1.601000e+00  范围=[ 1.6000e+00,  1.6020e+00]
+[PASS] S5-C09   主任务 RWA-1 日低速限 5.99  值= 5.990000e+00  范围=[ 5.9800e+00,  6.0000e+00]
+[PASS] S5-C10   扩展任务 RWA-2 日低速限 3.55 值= 3.550000e+00  范围=[ 3.5400e+00,  3.5600e+00]
+--- 5.4 地球飞越期间 HRG 单粒子瞬态（论文 IV.I） ---
+[PASS] S5-S01   注入 SET 数 >=14                值= 1.500000e+01  范围=[ 1.4000e+01, Inf]
+[PASS] S5-S02   检出 SET 数 >=14                值= 1.500000e+01  范围=[ 1.4000e+01, Inf]
+[PASS] S5-S03   注入与检出差                 值= 0.000000e+00  范围=[-Inf,  0.0000e+00]
+[PASS] S5-S04   最大角速度尖峰 0.22 mrad/s  值= 2.198720e-04  范围=[ 2.0000e-04,  2.3000e-04]
+[PASS] S5-S05   最长恢复时间                 值= 1.000000e+00  范围=[-Inf,  2.0000e+00]
+--- 5.5 设备温度（论文表 16） ---
+[PASS] S5-H01   温度全部在允许范围        值= 1.000000e+00  范围=[ 1.0000e+00, Inf]
+[PASS] S5-H02   最小温度裕度 >=2             值= 2.400000e+00  范围=[ 2.0000e+00, Inf]
+[PASS] S5-H03   RWA-1 23.2 C                       值= 2.320000e+01  范围=[ 2.3100e+01,  2.3300e+01]
+[PASS] S5-H04   SRU-B CCD -32.4 C                  值=-3.240000e+01  范围=[-3.2500e+01, -3.2300e+01]
+[PASS] S5-H05   IRU-A 29.4 C                       值= 2.940000e+01  范围=[ 2.9300e+01,  2.9500e+01]
+--- 5.6 独立复算 ---
+[PASS] S5-X01   1 AU 总 X 力矩 156.69           值= 1.566900e+02  范围=[ 1.5668e+02,  1.5670e+02]
+[PASS] S5-X02   9.055 AU 总 X 力矩              值= 2.218716e-01  范围=[ 2.0000e-01,  2.4000e-01]
+耗时 2.7 s
 
 ==============================================================================
 Stage 6 故障保护与约束监视
@@ -231,14 +281,51 @@ Stage 6 故障保护与约束监视
 [PASS] S6-P14   故障触发监视器              值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
 [PASS] S6-P15   SET 不触发监视器             值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
 [PASS] S6-P16   无故障不触发                 值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
-[FAIL] 阶段异常：print: figure must be visible or qt toolkit must be used with __gl_window__ property 'on' or QT_OFFSCREEN feature available
-       位置：__opengl_print__ 第 209 行
-       位置：print 第 757 行
-       位置：fig_sav 第 3 行
-       位置：stg6 第 61 行
-       位置：cas_main 第 41 行
-[FAIL] S6-EXC   阶段运行异常                 值=NaN  范围=[ 0.0000e+00,  0.0000e+00]
-耗时 0.5 s
+--- 6.2 CMT 动态约束停止距离（2000-DOY-321） ---
+[PASS] S6-D01   2000-321 机动角速度           值= 2.930000e-03  范围=[ 2.9290e-03,  2.9310e-03]
+[PASS] S6-D02   最差轴减速度 10 urad/s^2     值= 1.000000e-05  范围=[ 9.9900e-06,  1.0010e-05]
+[PASS] S6-D03   Y 轴减速度 11                  值= 1.100000e-05  范围=[ 1.0990e-05,  1.1010e-05]
+[PASS] S6-D04   Z 轴减速度 19                  值= 1.900000e-05  范围=[ 1.8990e-05,  1.9010e-05]
+[PASS] S6-D05   最差轴停止距离 24.6 deg     值= 2.461491e+01  范围=[ 2.4400e+01,  2.4800e+01]
+[PASS] S6-D06   与论文停止距离误差        值= 1.491146e-02  范围=[-Inf,  2.0000e-01]
+[PASS] S6-D07   逃逸轴停止距离              值= 1.296516e+01  范围=[ 1.2800e+01,  1.3300e+01]
+[PASS] S6-D08   保守量减少                    值= 1.164975e+01  范围=[ 1.1000e+01,  1.2000e+01]
+[PASS] S6-D09   与实测触发 22.9 deg 误差    值= 1.714911e+00  范围=[-Inf,  2.0000e+00]
+[PASS] S6-D10   发射期 POSX 锥角 87.5         值= 8.750000e+01  范围=[ 8.7490e+01,  8.7510e+01]
+[PASS] S6-D11   实际太阳夹角 110.4           值= 1.104000e+02  范围=[ 1.1039e+02,  1.1041e+02]
+[PASS] S6-D12   剩余距离一致性              值= 7.105427e-15  范围=[-Inf,  1.0000e-01]
+--- 6.3 CMT 平滑性检查（1% -> 10%，32 位 -> 48 位） ---
+[PASS] S6-M01   32 位 1% 判据违例 >=1         值= 5.000000e+00  范围=[ 1.0000e+00, Inf]
+[PASS] S6-M02   32 位 10% 判据违例            值= 0.000000e+00  范围=[ 0.0000e+00,  0.0000e+00]
+[PASS] S6-M03   48 位 1% 判据违例             值= 0.000000e+00  范围=[ 0.0000e+00,  0.0000e+00]
+[PASS] S6-M04   48 位 10% 判据违例            值= 0.000000e+00  范围=[ 0.0000e+00,  0.0000e+00]
+[PASS] S6-M05   字长噪声比 2^16               值= 6.553600e+04  范围=[ 1.0000e+04, Inf]
+[PASS] S6-M06   飞行误报次数 5               值= 5.000000e+00  范围=[ 5.0000e+00,  5.0000e+00]
+[PASS] S6-M07   记录误报日期数 5            值= 5.000000e+00  范围=[ 5.0000e+00,  5.0000e+00]
+[PASS] S6-M08   判据放宽比 10                 值= 1.000000e+01  范围=[ 9.9900e+00,  1.0010e+01]
+信息：加速度限 19.0 urad/s^2（仅记录）
+--- 6.4 CMT 几何约束（POSX_SUN 83 deg，NEGY_SUN 12 deg） ---
+[PASS] S6-C01   POSX_SUN 锥角 83                 值= 8.300000e+01  范围=[ 8.2990e+01,  8.3010e+01]
+[PASS] S6-C02   NEGY_SUN 锥角 12                 值= 1.200000e+01  范围=[ 1.1990e+01,  1.2010e+01]
+[PASS] S6-C03   发射期 POSX 锥角 87.5         值= 8.750000e+01  范围=[ 8.7490e+01,  8.7510e+01]
+[PASS] S6-C04   2000 年违例总数 12            值= 1.200000e+01  范围=[ 1.2000e+01,  1.2000e+01]
+[PASS] S6-C05   POSX 违例 6 次                  值= 6.000000e+00  范围=[ 6.0000e+00,  6.0000e+00]
+[PASS] S6-C06   NEGY 违例 6 次                  值= 6.000000e+00  范围=[ 6.0000e+00,  6.0000e+00]
+[PASS] S6-C07   记录 DOY 条目 12               值= 1.200000e+01  范围=[ 1.2000e+01,  1.2000e+01]
+[PASS] S6-C08   不同日期数 11                 值= 1.100000e+01  范围=[ 1.1000e+01,  1.1000e+01]
+[PASS] S6-C09   POSX 违例比例误差            值= 0.000000e+00  范围=[-Inf,  5.0000e-03]
+[PASS] S6-C10   NEGY 违例比例误差            值= 0.000000e+00  范围=[-Inf,  5.0000e-03]
+[PASS] S6-C11   POSX 最小夹角                  值= 0.000000e+00  范围=[-Inf,  2.0000e-01]
+[PASS] S6-C12   NEGY 最小夹角                  值= 2.500695e-02  范围=[-Inf,  2.0000e-01]
+--- 6.5 误差监视器与高水位（HWM） ---
+[PASS] S6-E01   监视器触发 1 次              值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
+[PASS] S6-E02   触发时刻误差                 值= 0.000000e+00  范围=[-Inf,  1.0000e-09]
+[PASS] S6-E03   持续限 12 RTI                   值= 1.200000e+01  范围=[ 1.2000e+01,  1.2000e+01]
+[PASS] S6-E04   短尖峰持续 4 RTI              值= 4.000000e+00  范围=[ 1.0000e+00,  1.1000e+01]
+[PASS] S6-E05   HWM 单调不减                   值= 1.000000e+00  范围=[ 1.0000e+00,  1.0000e+00]
+[PASS] S6-E06   最终 HWM 超阈值               值= 1.949672e+00  范围=[ 1.0000e+00, Inf]
+[PASS] S6-E07   监视阈值 500 urad              值= 5.000000e-04  范围=[ 4.9900e-04,  5.0100e-04]
+耗时 2.7 s
 
 ==============================================================================
 Stage 7 文献公式与表格复算核对
@@ -321,7 +408,7 @@ Stage 7 文献公式与表格复算核对
 ==============================================================================
 文件检查
 ==============================================================================
-[FAIL] F-C01    stage1_invariants.csv              值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
+[PASS] F-C01    stage1_invariants.csv              值= 5.532960e+05  范围=[ 1.0000e+02, Inf]
 [PASS] F-C02    stage2_soi.csv                     值= 2.338000e+05  范围=[ 1.0000e+02, Inf]
 [PASS] F-C03    stage2_rwac_bode.csv               值= 6.721900e+04  范围=[ 1.0000e+02, Inf]
 [PASS] F-C04    stage2_bob_bode.csv                值= 6.676900e+04  范围=[ 1.0000e+02, Inf]
@@ -329,46 +416,46 @@ Stage 7 文献公式与表格复算核对
 [PASS] F-C06    stage2_rcsdv_bode.csv              值= 6.563900e+04  范围=[ 1.0000e+02, Inf]
 [PASS] F-C07    stage2_modes.csv                   值= 3.808680e+05  范围=[ 1.0000e+02, Inf]
 [PASS] F-C08    stage3_bob.csv                     值= 3.454253e+06  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C09    stage3_rwac.csv                    值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C10    stage3_tvc.csv                     值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C11    stage3_tvc_actuator_step.csv       值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C12    stage3_probe_release.csv           值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
+[PASS] F-C09    stage3_rwac.csv                    值= 2.929901e+06  范围=[ 1.0000e+02, Inf]
+[PASS] F-C10    stage3_tvc.csv                     值= 1.554915e+07  范围=[ 1.0000e+02, Inf]
+[PASS] F-C11    stage3_tvc_actuator_step.csv       值= 5.763000e+03  范围=[ 1.0000e+02, Inf]
+[PASS] F-C12    stage3_probe_release.csv           值= 4.085688e+06  范围=[ 1.0000e+02, Inf]
 [PASS] F-C13    stage4_estimator.csv               值= 2.394226e+06  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C14    stage4_sid_suspension.csv          值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C15    stage4_titan_density.csv           值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C16    stage4_hga_calibration.csv         值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
+[PASS] F-C14    stage4_sid_suspension.csv          值= 5.586140e+05  范围=[ 1.0000e+02, Inf]
+[PASS] F-C15    stage4_titan_density.csv           值= 6.195930e+05  范围=[ 1.0000e+02, Inf]
+[PASS] F-C16    stage4_hga_calibration.csv         值= 5.234000e+04  范围=[ 1.0000e+02, Inf]
 [PASS] F-C17    stage5_gwe_torque.csv              值= 5.501400e+04  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C18    stage5_radiation_torque.csv        值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C19    stage5_consumables.csv             值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C20    stage5_radiation_set.csv           值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C21    stage5_thermal.csv                 值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
+[PASS] F-C18    stage5_radiation_torque.csv        值= 8.659900e+04  范围=[ 1.0000e+02, Inf]
+[PASS] F-C19    stage5_consumables.csv             值= 1.035000e+03  范围=[ 1.0000e+02, Inf]
+[PASS] F-C20    stage5_radiation_set.csv           值= 4.681220e+05  范围=[ 1.0000e+02, Inf]
+[PASS] F-C21    stage5_thermal.csv                 值= 1.805000e+03  范围=[ 1.0000e+02, Inf]
 [PASS] F-C22    stage6_ipv.csv                     值= 3.860630e+05  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C23    stage6_cmt_dynamic.csv             值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C24    stage6_cmt_smoothness.csv          值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C25    stage6_cmt_geometric.csv           值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-C26    stage6_error_monitor.csv           值= 0.000000e+00  范围=[ 1.0000e+02, Inf]
-[FAIL] F-P01    stage1_invariants.png              值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P02    stage2_soi.png                     值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P03    stage2_loop_baselines.png          值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P04    stage2_modes.png                   值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P05    stage3_bob.png                     值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P06    stage3_rwac.png                    值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P07    stage3_tvc.png                     值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P08    stage3_probe_release.png           值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P09    stage4_estimator.png               值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P10    stage4_sid_suspension.png          值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P11    stage4_titan_density.png           值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P12    stage4_hga_calibration.png         值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P13    stage5_gwe_torque.png              值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P14    stage5_radiation_torque.png        值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P15    stage5_consumables.png             值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P16    stage5_radiation_set.png           值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P17    stage5_thermal.png                 值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P18    stage6_ipv.png                     值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P19    stage6_cmt_dynamic.png             值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P20    stage6_cmt_smoothness.png          值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P21    stage6_cmt_geometric.png           值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
-[FAIL] F-P22    stage6_error_monitor.png           值= 0.000000e+00  范围=[ 1.0000e+03, Inf]
+[PASS] F-C23    stage6_cmt_dynamic.csv             值= 2.289900e+04  范围=[ 1.0000e+02, Inf]
+[PASS] F-C24    stage6_cmt_smoothness.csv          值= 1.139983e+06  范围=[ 1.0000e+02, Inf]
+[PASS] F-C25    stage6_cmt_geometric.csv           值= 2.052520e+05  范围=[ 1.0000e+02, Inf]
+[PASS] F-C26    stage6_error_monitor.csv           值= 4.560390e+05  范围=[ 1.0000e+02, Inf]
+[PASS] F-P01    stage1_invariants.png              值= 2.303560e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P02    stage2_soi.png                     值= 8.603400e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P03    stage2_loop_baselines.png          值= 1.117980e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P04    stage2_modes.png                   值= 8.781200e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P05    stage3_bob.png                     值= 9.616900e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P06    stage3_rwac.png                    值= 1.352880e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P07    stage3_tvc.png                     值= 1.667200e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P08    stage3_probe_release.png           值= 1.059410e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P09    stage4_estimator.png               值= 9.314000e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P10    stage4_sid_suspension.png          值= 1.859270e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P11    stage4_titan_density.png           值= 1.677860e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P12    stage4_hga_calibration.png         值= 9.232300e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P13    stage5_gwe_torque.png              值= 1.432350e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P14    stage5_radiation_torque.png        值= 1.030920e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P15    stage5_consumables.png             值= 7.132000e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P16    stage5_radiation_set.png           值= 5.839900e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P17    stage5_thermal.png                 值= 5.642200e+04  范围=[ 1.0000e+03, Inf]
+[PASS] F-P18    stage6_ipv.png                     值= 1.706010e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P19    stage6_cmt_dynamic.png             值= 1.027920e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P20    stage6_cmt_smoothness.png          值= 1.154830e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P21    stage6_cmt_geometric.png           值= 1.162140e+05  范围=[ 1.0000e+03, Inf]
+[PASS] F-P22    stage6_error_monitor.png           值= 1.352380e+05  范围=[ 1.0000e+03, Inf]
 
 ==============================================================================
 与论文的差异清单（不计入门禁）
@@ -419,81 +506,37 @@ stage2_rwac_bode.csv               一致     0.000e+00
 stage2_soi.csv                     一致     0.000e+00    
 stage2_tvc_bode.csv                一致     0.000e+00    
 stage3_bob.csv                     一致     0.000e+00    
-stage3_probe_release.csv           缺失     -            本程序未生成
-stage3_rwac.csv                    缺失     -            本程序未生成
-stage3_tvc.csv                     缺失     -            本程序未生成
-stage3_tvc_actuator_step.csv       缺失     -            本程序未生成
+stage3_probe_release.csv           一致     0.000e+00    
+stage3_rwac.csv                    一致     8.887e-13    
+stage3_tvc.csv                     一致     0.000e+00    
+stage3_tvc_actuator_step.csv       一致     0.000e+00    
 stage4_estimator.csv               一致     0.000e+00    
-stage4_hga_calibration.csv         缺失     -            本程序未生成
-stage4_sid_suspension.csv          缺失     -            本程序未生成
-stage4_titan_density.csv           缺失     -            本程序未生成
-stage5_consumables.csv             缺失     -            本程序未生成
+stage4_hga_calibration.csv         一致     1.578e-11    
+stage4_sid_suspension.csv          随机列不同 1.617e+00    确定性列误差 1/8 列 <=1e-9
+stage4_titan_density.csv           一致     0.000e+00    
+stage5_consumables.csv             一致     0.000e+00    
 stage5_gwe_torque.csv              一致     0.000e+00    
-stage5_radiation_set.csv           缺失     -            本程序未生成
-stage5_radiation_torque.csv        缺失     -            本程序未生成
-stage5_thermal.csv                 缺失     -            本程序未生成
-stage6_cmt_dynamic.csv             缺失     -            本程序未生成
-stage6_cmt_geometric.csv           缺失     -            本程序未生成
-stage6_cmt_smoothness.csv          缺失     -            本程序未生成
-stage6_error_monitor.csv           缺失     -            本程序未生成
+stage5_radiation_set.csv           一致     0.000e+00    
+stage5_radiation_torque.csv        一致     0.000e+00    
+stage5_thermal.csv                 一致     0.000e+00    
+stage6_cmt_dynamic.csv             一致     0.000e+00    
+stage6_cmt_geometric.csv           一致     5.556e-14    
+stage6_cmt_smoothness.csv          一致     0.000e+00    
+stage6_error_monitor.csv           随机列不同 1.143e-01    确定性列误差 2/4 列 <=1e-9
 stage6_ipv.csv                     随机列不同 1.419e+00    确定性列误差 2/5 列 <=1e-9
-比较汇总：一致 9，近似一致 0，仅随机列不同 1，不同/缺失 15
+比较汇总：一致 22，近似一致 0，仅随机列不同 3，不同/缺失 0
 
 ==============================================================================
 汇总
 ==============================================================================
-STAGE1   通过   0 /   1
-         未通过：S1-EXC 阶段运行异常 值=NaN
-STAGE2   通过   0 /   1
-         未通过：S2-EXC 阶段运行异常 值=NaN
-STAGE3   通过   0 /   1
-         未通过：S3-EXC 阶段运行异常 值=NaN
-STAGE4   通过   0 /   1
-         未通过：S4-EXC 阶段运行异常 值=NaN
-STAGE5   通过   0 /   1
-         未通过：S5-EXC 阶段运行异常 值=NaN
-STAGE6   通过   0 /   1
-         未通过：S6-EXC 阶段运行异常 值=NaN
+STAGE1   通过  53 /  53
+STAGE2   通过  38 /  38
+STAGE3   通过  30 /  30
+STAGE4   通过  38 /  38
+STAGE5   通过  44 /  44
+STAGE6   通过  55 /  55
 STAGE7   通过  63 /  63
-FILES    通过  10 /  48
-         未通过：F-C01 stage1_invariants.csv 值=0.000000e+00
-         未通过：F-C09 stage3_rwac.csv 值=0.000000e+00
-         未通过：F-C10 stage3_tvc.csv 值=0.000000e+00
-         未通过：F-C11 stage3_tvc_actuator_step.csv 值=0.000000e+00
-         未通过：F-C12 stage3_probe_release.csv 值=0.000000e+00
-         未通过：F-C14 stage4_sid_suspension.csv 值=0.000000e+00
-         未通过：F-C15 stage4_titan_density.csv 值=0.000000e+00
-         未通过：F-C16 stage4_hga_calibration.csv 值=0.000000e+00
-         未通过：F-C18 stage5_radiation_torque.csv 值=0.000000e+00
-         未通过：F-C19 stage5_consumables.csv 值=0.000000e+00
-         未通过：F-C20 stage5_radiation_set.csv 值=0.000000e+00
-         未通过：F-C21 stage5_thermal.csv 值=0.000000e+00
-         未通过：F-C23 stage6_cmt_dynamic.csv 值=0.000000e+00
-         未通过：F-C24 stage6_cmt_smoothness.csv 值=0.000000e+00
-         未通过：F-C25 stage6_cmt_geometric.csv 值=0.000000e+00
-         未通过：F-C26 stage6_error_monitor.csv 值=0.000000e+00
-         未通过：F-P01 stage1_invariants.png 值=0.000000e+00
-         未通过：F-P02 stage2_soi.png 值=0.000000e+00
-         未通过：F-P03 stage2_loop_baselines.png 值=0.000000e+00
-         未通过：F-P04 stage2_modes.png 值=0.000000e+00
-         未通过：F-P05 stage3_bob.png 值=0.000000e+00
-         未通过：F-P06 stage3_rwac.png 值=0.000000e+00
-         未通过：F-P07 stage3_tvc.png 值=0.000000e+00
-         未通过：F-P08 stage3_probe_release.png 值=0.000000e+00
-         未通过：F-P09 stage4_estimator.png 值=0.000000e+00
-         未通过：F-P10 stage4_sid_suspension.png 值=0.000000e+00
-         未通过：F-P11 stage4_titan_density.png 值=0.000000e+00
-         未通过：F-P12 stage4_hga_calibration.png 值=0.000000e+00
-         未通过：F-P13 stage5_gwe_torque.png 值=0.000000e+00
-         未通过：F-P14 stage5_radiation_torque.png 值=0.000000e+00
-         未通过：F-P15 stage5_consumables.png 值=0.000000e+00
-         未通过：F-P16 stage5_radiation_set.png 值=0.000000e+00
-         未通过：F-P17 stage5_thermal.png 值=0.000000e+00
-         未通过：F-P18 stage6_ipv.png 值=0.000000e+00
-         未通过：F-P19 stage6_cmt_dynamic.png 值=0.000000e+00
-         未通过：F-P20 stage6_cmt_smoothness.png 值=0.000000e+00
-         未通过：F-P21 stage6_cmt_geometric.png 值=0.000000e+00
-         未通过：F-P22 stage6_error_monitor.png 值=0.000000e+00
-总耗时 11.5 s
-RESULT: FAIL
-GATES_PASSED: 73/117
+FILES    通过  48 /  48
+总耗时 45.4 s
+RESULT: PASS
+GATES_PASSED: 369/369
