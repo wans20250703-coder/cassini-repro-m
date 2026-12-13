@@ -39,20 +39,21 @@ r.s2 = c2(2); r.s3 = c3(2);
 % Í¼ 25£º270 rpm ÏÂÄ¦²ÁÁ¦¾ØÒ£²â£¨1e-5 N.m/DN£©£¬ÃûÒå 2.8~3.1e-3 N.m£¬µş¼Ó¼â·å
 ts = (0:1:8*3600)';
 base = -(285 + 10*sin(2*pi*ts/9000));
-sp = [1100 -160 300; 4100 -50 200; 7700 -95 400; 11500 -70 250; 14500 -25 150; 23400 -60 350];
+sp = [1100 -140 300; 4100 -50 200; 7700 -95 400; 11500 -70 250; 14500 -25 150; 23400 -60 350];
 fr = base;
 for k = 1:size(sp,1)
     m = ts >= sp(k,1) & ts < sp(k,1) + sp(k,3);
     fr(m) = fr(m) + sp(k,2)*exp(-(ts(m) - sp(k,1))/(sp(k,3)/4));
 end
 fr = fr + 2*rnd_n(numel(ts), 2525);
-dv = fr - base;
+% ¼ì²âÇ°×ö 21 s »¬¶¯Æ½¾ù£¬ãĞÖµ -15 DN£»·ñÔò¼â·åÖ¸ÊıÎ²²¿µş¼Ó 2 DN ÔëÉù»á·´¸´´©Ô½ãĞÖµ
+dv = conv(fr - base, ones(21,1)/21, 'same');
 on = dv < -15;
 st = find(on(2:end) & ~on(1:end-1)) + 1;
 en = find(~on(2:end) & on(1:end-1)) + 1;
 n = min(numel(st), numel(en));
 r.nsp = n; r.dur = (ts(en(1:n)) - ts(st(1:n)))/3600;
-r.amp = max(abs(dv))*1e-5;
+r.amp = max(abs(fr - base))*1e-5;
 r.ts = ts; r.fr = fr;
 r.nom = [min(-base) max(-base)]*1e-5;
 

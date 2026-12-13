@@ -25,7 +25,9 @@ for k = 1:N
 end
 iu = t >= 2800 & t <= 12000;
 i0 = find(t >= 2800, 1);
-Phi = (T*J*(repmat(R(i0,:), sum(iu), 1) - R(iu,:))')';
+% 参考转速取 RWA-4 变速前 500 s 平均（单点参考的 0.5 rpm 噪声会直接偏置式 12 的估计）
+R0 = mean(R(t >= 2300 & t <= 2800, :), 1);
+Phi = (T*J*(repmat(R0, sum(iu), 1) - R(iu,:))')';
 Sg = J4*r4(iu);
 U = zeros(3,1);
 for i = 1:3

@@ -92,6 +92,7 @@ r.Pzz = Uzz\Vz;
 r.Pzzz = Uzzz\Vz;
 r.Pm = Uxyz\Vxyz;
 r.rk_xy = rank(Uxy);
+r.cxy = cond(Uxy);
 r.rk_z = rank(Uz, 1e-6*norm(Uz));
 r.Ft = Ft;
 r.ePz = max(abs(r.Pz - Ft(1:4))./Ft(1:4));

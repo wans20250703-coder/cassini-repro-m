@@ -73,13 +73,20 @@ cm = [1.0 0.8 1.6 0.3 0.5]*1e-2;      % R：模态反作用系数
 km = [0.10 0.10 0.10 0.02 0.05];      % R：基础加速度耦合
 wm = 2*pi*fm;
 q = zeros(5,1); qd = zeros(5,1);
-th = 0; w = 0; zi = 0; y1 = 0; y2 = 0; r1 = 0; r2 = 0; gc = 0;
+th = 0; w = 0; zi = 0; r1 = 0; r2 = 0; gc = 0;
 nd = max(round(d.tau/dt), 0);
 bf = zeros(nd + 1, 1);
-aw = 1 - exp(-d.wp*dt);
-ae = 1 - exp(-dt/p.ega_tau);
+% 超前环节与 EGA 滞后用双线性（Tustin）离散：超前极点约 37 Hz 高于 50 Hz 仿真的奈奎斯特频率，
+% 一阶前向离散会使 0.23 Hz 处增益减半、相位多滞后约 35 deg 并导致发散；Tustin 在 0.03~0.23 Hz
+% 与 lp_eval 的连续频响相差 <1 deg（低频）~4 deg（穿越频率）。
+cc = 2/dt;
+b0 = (d.wp/d.wz)*(cc + d.wz)/(cc + d.wp);
+b1 = (d.wp/d.wz)*(d.wz - cc)/(cc + d.wp);
+a1 = (cc - d.wp)/(cc + d.wp);
+we = 1/p.ega_tau;
+ea = (cc - we)/(cc + we); eb = we/(cc + we);
+up = 0; v1 = 0; v2 = 0; rp = 0;
 wr = 2*pi*p.tvc_rf; zr = p.tvc_rz;
-c1 = d.wp/d.wz; c2 = 1 - c1;
 z = rnd_n(6*n, 2005);
 z = reshape(z, 6, n);
 dc = 25;
@@ -102,15 +109,14 @@ for k = 1:n
     end
     zi = zi + e*dt;
     u0 = e + d.wi*zi;
-    y1 = y1 + aw*(u0 - y1);
-    u1 = c1*u0 + c2*y1;
-    y2 = y2 + aw*(u1 - y2);
-    gcmd = Kc(d, I, F, La)*(c1*u1 + c2*y2);
+    v1n = a1*v1 + b0*u0 + b1*up; up = u0;
+    v2 = a1*v2 + b0*v1n + b1*v1; v1 = v1n;
+    gcmd = Kc(d, I, F, La)*v2;
     bf = [gcmd; bf(1:end-1)];
     gd = bf(end);
     r2 = r2 + dt*(wr^2*(gd - r1) - 2*zr*wr*r2);
     r1 = r1 + dt*r2;
-    gc = gc + ae*(r1 - gc);
+    gc = ea*gc + eb*(r1 + rp); rp = r1;
     ar = (F*La*ge - sum(cm(:).*q))/I + 2e-8*z(6,k);
     qdd = -2*zm(:).*wm(:).*qd - wm(:).^2.*q - km(:)*ar + 3e-6*z(1:5,k);
     qd = qd + dt*qdd;

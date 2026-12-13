@@ -205,7 +205,8 @@ g = gt_chk(g, 'S4-U04', '表10 零偏均在 4.848 urad/s 内', max(abs(u.bs(:))), -Inf
 g = gt_chk(g, 'S4-U05', '表10 A2/A3 标度因数 <0.25%', max(max(abs(u.sf(:,2:3)))), -Inf, 0.25);
 g = gt_chk(g, 'S4-U06', '表10 A1 标度因数“刚好在内” [%]', max(u.sf(:,1)), 0.24, 0.2501 + 1e-9);
 g = gt_chk(g, 'S4-U07', 'A3 零偏趋势 0.0009 urad/s/天', -u.sl3, 0.0007, 0.0011);
-g = gt_chk(g, 'S4-U08', '外推 2008-07-01 A3 零偏', u.a3e, -5.05, -4.85);
+g = gt_chk(g, 'S4-U08', '按 0.0009/天外推 2008-07-01 A3 零偏', u.a3e, -5.05, -4.85);
+fprintf('信息：按拟合斜率 A3 零偏越过 4.848 urad/s 的日期 %s\n', datestr(u.a3x, 'yyyy-mm-dd'));
 g = gt_chk(g, 'S4-U09', '失准真值在 1.75 mrad 内', max(abs(u.Th(:)))*1e3, -Inf, 1.75);
 csv_w(fullfile(dd, 'stage4_iru_calibration.csv'), {'axis','sf_true','sf_est','bias_true_rad_s','bias_est_rad_s'}, ...
     [(1:3)', u.E, u.Ee, u.B, u.Be]);

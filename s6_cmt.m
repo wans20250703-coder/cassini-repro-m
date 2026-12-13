@@ -30,7 +30,7 @@ end
 [~, ~, Tz] = trp(th, wcz, az, 0);
 N = round(tf/dt) + 1;
 t = (0:N-1)'*dt;
-w = zeros(3,1); ax = 0; tz = 0; hold = false; lat = false;
+w = zeros(3,1); ax = 0; tz = 0; hold = false; lat = false; zg = 0; tdone = NaN;
 S = zeros(N,3); Wr = zeros(N,3); act = false(N,1);
 tg = NaN; dtrig = NaN;
 for k = 1:N
@@ -46,10 +46,10 @@ for k = 1:N
         act(k) = lat;
     elseif opt == 1
         sx = 0.5*ad^2/al(1) + abs(ad)*rti + 2*pi/180;
-        if ~lat && ad < 0 && an - C <= sx && tz < Tz
+        if ~lat && ad < 0 && an - C <= sx && th - zg > 1e-4
             lat = true; tg = t(k); dtrig = (an - C)*180/pi;
         end
-        if lat && (tz >= Tz || s(2) <= 0)
+        if lat && (th - zg <= 1e-4 || s(2) <= 0)
             lat = false;
         end
         if lat
@@ -59,14 +59,26 @@ for k = 1:N
             hold = ad < 0 && (an - C) <= 0.5*ad^2/max(aq, 1e-12) + abs(ad)*rti + 0.3*pi/180;
         else
             hold = false;
-            if tz >= Tz && abs(ax) > 1e-4
-                wx = -sign(ax)*min(rl(1), abs(ax)/30);
+            if th - zg <= 1e-4 && abs(ax) > 1e-4
+                wx = -sign(ax)*min(rl(1), 0.9*sqrt(2*al(1)*abs(ax)));
                 act(k) = true;
             end
         end
     end
     if hold
         wz = 0;
+    elseif strcmp(tc, '073')
+        % 冻结后按剩余转角重新规划（速率限幅 + 按加速度限减速），保证 180 deg 机动完成；
+        % 按时间索引的剖面在冻结抖动期间会“空走”而丢失转角。
+        rem = th - zg;
+        if abs(rem) > 1e-6
+            wz = sign(rem)*min(wcz, 0.9*sqrt(2*az*abs(rem)));
+        else
+            wz = 0;
+        end
+        if abs(rem) <= 1e-4 && isnan(tdone)
+            tdone = t(k);
+        end
     else
         wz = trp(th, wcz, az, tz);
         tz = tz + dt;
@@ -74,6 +86,7 @@ for k = 1:N
     dw = [wx; 0; wz] - w;
     w = w + max(min(dw, ad_*dt), -ad_*dt);
     ax = ax + w(1)*dt;
+    zg = zg + w(3)*dt;
     s = s - dt*cross(w, s);
     s = s/norm(s);
 end
@@ -84,10 +97,14 @@ r.cmax = max(S(:,1));
 r.tg = tg; r.dtrig = dtrig;
 r.wxm = max(abs(Wr(:,1)));
 ia = find(act, 1); ie = find(act, 1, 'last');
+% CMT 动作时长：触发至被干预的 Z 机动完成（论文 18:21~18:59）；其后 X 偏转回零另计。
 if isempty(ia)
     r.tact = 0;
+elseif ~isnan(tdone)
+    r.tact = (tdone - tg)/60;
 else
     r.tact = (t(ie) - t(ia))/60;
 end
+r.tdone = tdone;
 r.ax = ax;
 r.zang = sum(Wr(:,3))*dt;

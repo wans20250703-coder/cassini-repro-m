@@ -224,9 +224,11 @@ g = gt_chk(g, 'S6-V09', '180 deg 机动仍完成 [deg]', abs(b1.zang)*180/pi, 179.5, 
 g = gt_chk(g, 'S6-V10', 'X 轴偏转回到目标 [rad]', abs(b1.ax), -Inf, 1e-3);
 g = gt_chk(g, 'S6-V11', 'CMT 动作约 39 min（18:21~18:59）[min]', b1.tact, 25, 50);
 g = gt_chk(g, 'S6-V12', '触发后 1~3 min 内（图31 18:21）[min]', b1.tg/60, 0.5, 3);
+% 两个工况时长不同（2400 s / 3600 s），2000-321 工况按 2004-073 时间轴插值，超出部分记 0
+z0 = interp1(c0.t, c0.W(:,3), b1.t, 'linear', 0); z1 = interp1(c1.t, c1.W(:,3), b1.t, 'linear', 0);
 csv_w(fullfile(dd, 'stage6_cmt_evasive.csv'), {'time_s','cos_posx_2004_073','wx_2004_073','wz_2004_073', ...
     'wz_2000_321_old','wz_2000_321_new'}, [b1.t(1:8:end), b1.S(1:8:end,1), b1.W(1:8:end,1), b1.W(1:8:end,3), ...
-    c0.W(1:8:end,3), c1.W(1:8:end,3)]);
+    z0(1:8:end), z1(1:8:end)]);
 f = fig_new(10, 11);
 subplot(3,1,1);
 plot(c0.t/60, c0.W(:,3)/5e-6, 'r-', c1.t/60, c1.W(:,3)/5e-6, 'b--'); grid on;

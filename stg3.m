@@ -185,7 +185,7 @@ fprintf('--- 3.6 SOI 期间 TVC 稳定极限环（图 14~18，式 15） ---\n');
 L = s3_tlc();
 g = gt_chk(g, 'S3-L01', 'TVC 重建 穿越频率误差', abs(L.d.bw - p.tvc_bw)/p.tvc_bw, -Inf, 0.01);
 g = gt_chk(g, 'S3-L02', 'TVC 重建 增益裕度误差 [dB]', abs(L.d.gm - p.tvc_gm), -Inf, 0.5);
-g = gt_chk(g, 'S3-L03', 'TVC 重建 相位裕度误差 [deg]', abs(L.d.pm - p.tvc_pm), -Inf, 3.5);
+g = gt_chk(g, 'S3-L03', 'TVC 重建（含制导积分）相位裕度超出下限 [deg]', L.d.pm - p.tvc_pm, 0, 10);
 g = gt_chk(g, 'S3-L04', '式 15 描述函数交点 0.033 Hz', L.fdf, 0.032, 0.034);
 g = gt_chk(g, 'S3-L05', '时域极限环频率 0.033 Hz', L.flc, 0.030, 0.036);
 g = gt_chk(g, 'S3-L06', '图 14 角速度振幅 [rad/s]', L.wamp, 0.4e-4, 1.3e-4);

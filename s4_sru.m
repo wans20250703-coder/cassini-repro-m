@@ -27,18 +27,29 @@ ym = 512 + rt.*sin(az) + 0.1*z(3*n+1:4*n);
 ex = (xm - x0)*ifv; ey = (ym - y0)*ifv;
 er = sqrt(ex.^2 + ey.^2);
 ra = ((xm - 512).*cos(az) + (ym - 512).*sin(az) - rp)*pix;
-G = rp*pix./fn(rp);
-dfe = G\ra;
-rc = zeros(n,1);
-for k = 1:n
-    rr = rp(k);
-    for it = 1:20
-        rr = (fn(rr) + dfe)*tan(ang(k))/pix;
-    end
-    rc(k) = rr;
+% 焦距随半径变化，线性近似 ra = rp*df/f 有偏；按同一正向模型做高斯-牛顿迭代估计 df。
+rm = (xm - 512).*cos(az) + (ym - 512).*sin(az);
+dfe = (rp*pix./fn(rp))\ra;
+for gn = 1:8
+    rc = fwd(rp, ang, fn, dfe, pix);
+    J = (fwd(rp, ang, fn, dfe + 1e-8, pix) - rc)/1e-8;
+    dfe = dfe + J\(rm - rc);
 end
+rc = fwd(rp, ang, fn, dfe, pix);
 ex2 = (xm - (512 + rc.*cos(az)))*ifv; ey2 = (ym - (512 + rc.*sin(az)))*ifv;
 er2 = sqrt(ex2.^2 + ey2.^2);
 r.x0 = x0; r.y0 = y0; r.ex = ex; r.ey = ey; r.er = er; r.er2 = er2;
 r.df = df; r.dfe = dfe; r.ifv = ifv;
 r.fov = 1024*ifv*180/pi;
+
+
+function rc = fwd(rp, ang, fn, df, pix)
+% 焦距偏差 df 下各星的成像半径（像元），不动点迭代。
+rc = zeros(numel(rp),1);
+for k = 1:numel(rp)
+    rr = rp(k);
+    for it = 1:20
+        rr = (fn(rr) + df)*tan(ang(k))/pix;
+    end
+    rc(k) = rr;
+end

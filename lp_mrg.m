@@ -11,6 +11,9 @@ end
 r = mg(ic)/(mg(ic) - mg(ic+1));
 lf = log10(f(ic)) + r*(log10(f(ic+1)) - log10(f(ic)));
 m.bw = 10^lf;
+% 含制导积分时低频相位约 -270 deg，angle 折叠后 unwrap 会整体偏移 360 deg；
+% 平移 360 deg 的整数倍，使穿越频率处相位落在 (-360, 0] deg。
+ph = ph - 360*ceil(ph(ic)/360);
 m.pm = 180 + (ph(ic) + r*(ph(ic+1) - ph(ic)));
 k = find(ph(ic:end-1) > -180 & ph(ic+1:end) <= -180, 1);
 if isempty(k)
