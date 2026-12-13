@@ -207,6 +207,44 @@ legend('Monitor error', 'High water mark', 'Threshold', 'Response activated', 'L
 fig_sav(f, fullfile(fd, 'stage6_error_monitor.png'));
 
 
+fprintf('--- 6.6 CMT 规避机动仿真（IV.G2，图 30~32） ---\n');
+c0 = s6_cmt('321', 0);
+c1 = s6_cmt('321', 1);
+g = gt_chk(g, 'S6-V01', '2000-321 旧公式触发距离 24.6 deg', c0.dtrig, 24.3, 24.9);
+g = gt_chk(g, 'S6-V02', '新公式触发距离（逃逸轴 19 urad/s^2）', c1.dtrig, 12.6, 13.4);
+g = gt_chk(g, 'S6-V03', '旧公式：未进入 87.5 deg 锥', c0.amin, 87.5, Inf);
+g = gt_chk(g, 'S6-V04', '新公式：未进入 87.5 deg 锥', c1.amin, 87.5, Inf);
+g = gt_chk(g, 'S6-V05', '图30 Z 轴机动速率 2.93 mrad/s', max(abs(c0.W(:,3)))*1e3, 2.92, 2.94);
+b0 = s6_cmt('073', 0);
+b1 = s6_cmt('073', 1);
+g = gt_chk(g, 'S6-V06', '2004-073 无 CMT 时会违例（最小夹角）', b0.amin, -Inf, 83 - 1e-6);
+g = gt_chk(g, 'S6-V07', '有 CMT：cos(POSX) <= 0.1218693', b1.cmax, -Inf, cos(83*pi/180));
+g = gt_chk(g, 'S6-V08', '图32 逃逸 X 轴速率 1.65 mrad/s', b1.wxm*1e3, 1.64, 1.66);
+g = gt_chk(g, 'S6-V09', '180 deg 机动仍完成 [deg]', abs(b1.zang)*180/pi, 179.5, 180.5);
+g = gt_chk(g, 'S6-V10', 'X 轴偏转回到目标 [rad]', abs(b1.ax), -Inf, 1e-3);
+g = gt_chk(g, 'S6-V11', 'CMT 动作约 39 min（18:21~18:59）[min]', b1.tact, 25, 50);
+g = gt_chk(g, 'S6-V12', '触发后 1~3 min 内（图31 18:21）[min]', b1.tg/60, 0.5, 3);
+csv_w(fullfile(dd, 'stage6_cmt_evasive.csv'), {'time_s','cos_posx_2004_073','wx_2004_073','wz_2004_073', ...
+    'wz_2000_321_old','wz_2000_321_new'}, [b1.t(1:8:end), b1.S(1:8:end,1), b1.W(1:8:end,1), b1.W(1:8:end,3), ...
+    c0.W(1:8:end,3), c1.W(1:8:end,3)]);
+f = fig_new(10, 11);
+subplot(3,1,1);
+plot(c0.t/60, c0.W(:,3)/5e-6, 'r-', c1.t/60, c1.W(:,3)/5e-6, 'b--'); grid on;
+xlabel('Minutes'); ylabel('Z rate [5e-6 rad/s]');
+legend('Old stop-distance formula (worst axis)', 'New formula (escape axis)');
+title('Fig 30: S/C Z-axis rate due to CMT evasive maneuver (2000-DOY-321)');
+subplot(3,1,2);
+plot(b1.t/60, b1.S(:,1)/3.051851e-5, 'r-', b0.t/60, b0.S(:,1)/3.051851e-5, 'k:'); hold on;
+plot([0 60], [3993.3 3993.3], 'b--'); grid on; ylim([-500 4500]);
+xlabel('Minutes'); ylabel('cos(POSX) [3.051851e-5]'); legend('With CMT', 'Without CMT (clipped)', '83 deg limit');
+title('Fig 31: cosine of the POSX_SUN angle (2004-DOY-073)', 'Interpreter', 'none');
+subplot(3,1,3);
+plot(b1.t/60, b1.W(:,1)/5e-6, 'r-'); grid on;
+xlabel('Minutes'); ylabel('X rate [5e-6 rad/s]');
+title('Fig 32: spacecraft X-axis rate (2004-DOY-073)');
+fig_sav(f, fullfile(fd, 'stage6_cmt_evasive.png'));
+
+
 function p = par4(pr, ki)
 % 奇偶和按固定顺序逐项相加，保证与 Python 相同的消去精度。
 p = pr(:,1)*ki(1) + pr(:,2)*ki(2) + pr(:,3)*ki(3) + pr(:,4)*ki(4);

@@ -66,6 +66,7 @@ for k = 1:N-1
                 n2 = n2 + 1;
             elseif ls == b
                 Lh(:, ib) = [Lh(2, ib); (c.db + dp)/(2*c.db)];
+                % 连续两次 L=0（脉冲不足以拉回死区）时 Factor 为 Inf，按论文脉宽上限饱和为 125 ms
                 if all(isfinite(Lh(:, ib)))
                     fc = (sqrt(Lh(2,ib)) + sqrt(c.L3))/(sqrt(Lh(1,ib)) + sqrt(Lh(2,ib)));
                     wid(ib) = wid(ib)*fc;

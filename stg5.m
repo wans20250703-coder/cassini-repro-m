@@ -1,6 +1,7 @@
 function g = stg5(dd, fd)
 % STG5 Stage 5：GWE-1 非引力力矩反演、太阳/RTG 辐射力矩、消耗量、HRG 单粒子瞬态、设备温度。
 % 移植自 run_stage11.py（式 37 正号修正）+ run_stage10.py。
+% 新增：式 22~28 推力器标定、图 37 数字化数据拟合、图 35 A1 陀螺映射。
 
 g = gt_new('STAGE5');
 day = 86400; rpm = 2*pi/60; mu = 1e-6;
@@ -194,6 +195,48 @@ fig_sav(f, fullfile(fd, 'stage5_thermal.png'));
 fprintf('--- 5.6 独立复算 ---\n');
 g = gt_chk(g, 'S5-X01', '1 AU 总 X 力矩 156.69', 158.4 - 1.71, 156.68, 156.70);
 g = gt_chk(g, 'S5-X02', '9.055 AU 总 X 力矩', s9 - 1.71, 0.20, 0.24);
+
+
+fprintf('--- 5.7 推力器推力在轨标定（IV.E8，式 22~28） ---\n');
+h = s5_thr();
+g = gt_chk(g, 'S5-F01', 'UXY 秩 4（Z 向四台可分别估计）', h.rk_xy, 4, 4);
+g = gt_chk(g, 'S5-F02', 'UZ 秩 2（Y 向成对点火，论文结论）', h.rk_z, 2, 2);
+g = gt_chk(g, 'S5-F03', 'Z 向推力器个体估计误差', h.ePz, -Inf, 0.02);
+g = gt_chk(g, 'S5-F04', 'Y 向推力器成对均值误差', h.ePzz, -Inf, 0.02);
+g = gt_chk(g, 'S5-F05', 'Y 向四台均值误差', h.ePzzz, -Inf, 0.02);
+g = gt_chk(g, 'S5-F06', '八台均值（UXYZ）误差', h.ePm, -Inf, 0.01);
+g = gt_chk(g, 'S5-F07', '偏置期间姿态保持 2 mrad 量级', h.thm*1e3, -Inf, 2.5);
+g = gt_chk(g, 'S5-F08', '偏置时长 <20 min [s]', h.tbias, -Inf, 1200);
+g = gt_chk(g, 'S5-F09', '加速度计法推力均值误差', h.eacc, -Inf, 0.02);
+g = gt_chk(g, 'S5-F10', '1 deg 失准的余弦误差', h.mis, -Inf, 2e-4);
+csv_w(fullfile(dd, 'stage5_thruster_cal.csv'), {'thruster','F_true_N','F_est_N'}, ...
+    [(1:4)', h.Ft(1:4), h.Pz; 5, mean(h.Ft([5 7])), h.Pzz(1); 6, mean(h.Ft([6 8])), h.Pzz(2); 0, mean(h.Ft), h.Pm]);
+
+fprintf('--- 5.8 图 37 X 轴非引力力矩随 1/AU^2 的拟合（式 38） ---\n');
+x = [0.0505 0.0515 0.0535 0.0545 0.0555 0.0565 0.0575 0.0605 0.0615 0.0645 0.066 0.068 ...
+     0.070 0.072 0.074 0.0765 0.089 0.092 0.095 0.098 0.102 0.106]';
+y = [5.5 6.0 6.2 6.6 6.8 7.4 7.4 8.1 8.3 8.9 9.1 9.0 9.7 10.2 10.6 10.8 12.0 12.7 12.9 13.6 14.2 14.8]';
+c = [x, ones(size(x))]\y;
+g = gt_chk(g, 'S5-N01', '图37 数字化点拟合斜率（式38 158.4）', c(1), 158.4*0.95, 158.4*1.05);
+g = gt_chk(g, 'S5-N02', '图37 拟合截距（式38 -1.71）', c(2), -2.2, -1.2);
+g = gt_chk(g, 'S5-N03', '图37 点与式38 最大偏差 [uN.m]', max(abs(y - (158.4*x - 1.71))), -Inf, 1.0);
+csv_w(fullfile(dd, 'stage5_fig37_fit.csv'), {'inv_AU2','Tx_digitized_uNm','Tx_eq38_uNm'}, [x, y, 158.4*x - 1.71]);
+f = fig_new(8, 5);
+plot(x, y, 'r.', 'MarkerSize', 14); hold on;
+xx = [0.04; 0.11];
+plot(xx, 158.4*xx - 1.71, 'k-', xx, c(1)*xx + c(2), 'b--'); grid on; xlim([0.04 0.11]); ylim([0 16]);
+xlabel('Reciprocal of Squared A.U. Distance'); ylabel('X-axis Non-gravitational Torque (micro-Nm)');
+legend('Fig 37 (digitized)', 'Eq. 38: 158.4/AU^2 - 1.71', sprintf('LS fit: %.1f/AU^2 %+.2f', c(1), c(2)), 'Location', 'northwest');
+title('Fig 37: variation of X-axis non-gravitational torque with 1/AU^2');
+fig_sav(f, fullfile(fd, 'stage5_fig37.png'));
+
+fprintf('--- 5.9 环面穿越时 A1 陀螺 SET 的体轴映射（IV.I，图 35） ---\n');
+a1 = [-0.105 0.23]/0.25;
+pr = 0.143*a1;
+g = gt_chk(g, 'S5-M01', 'A1 轴方向（由 0.25 mrad/s 事件）近单位矢量', abs(norm(a1) - 1), -Inf, 0.02);
+g = gt_chk(g, 'S5-M02', '0.143 mrad/s 事件 X 分量 0.06', abs(abs(pr(1)) - 0.06), -Inf, 0.005);
+g = gt_chk(g, 'S5-M03', '0.143 mrad/s 事件 Y 分量（论文 0.15）', abs(abs(pr(2)) - 0.15)/0.15, -Inf, 0.15);
+fprintf('信息：按 A1 方向 [%.3f %.3f] 预测 0.143 mrad/s 事件为 [%.3f %.3f]，论文观测 [0.06 -0.15]\n', a1, pr);
 
 
 function rot_x(ax, ang)

@@ -15,14 +15,41 @@ F = p.F_me; La = 0.90;                 % R：沿用 Python 版发动机摆心至质心距离
 d = lp_dsn('tvc', p.tvc_bw, p.tvc_gm, p.tvc_pm);
 o.d0 = d;
 f0 = 0.033;
-d.wi = fzero(@(wi) lph(d, wi, f0), [2*pi*0.001, 2*pi*0.2]);
+% 扫描 wi 找 f0 处开环相位穿越 -180 deg 的点（|L|>1 的低频穿越），再二分细化。
+wg = 2*pi*logspace(-3, log10(0.3), 400)';
+eg = zeros(size(wg));
+for k = 1:numel(wg)
+    eg(k) = lph(d, wg(k), f0);
+end
+kk = find(sign(eg(1:end-1)) ~= sign(eg(2:end)) & abs(eg(1:end-1)) < pi/2 & abs(eg(2:end)) < pi/2);
+if isempty(kk)
+    [~, kk] = min(abs(eg));
+    d.wi = wg(kk);
+    o.wi_ok = 0;
+else
+    kk = kk(1);
+    a = wg(kk); b = wg(kk+1); ea = eg(kk);
+    for it = 1:50
+        c = sqrt(a*b); ec = lph(d, c, f0);
+        if sign(ec) == sign(ea)
+            a = c; ea = ec;
+        else
+            b = c;
+        end
+    end
+    d.wi = sqrt(a*b);
+    o.wi_ok = 1;
+end
 m = lp_mrg(d, p.tvc_bw);
 d.bw = m.bw; d.gm = m.gm; d.pm = m.pm;
 o.d = d;
 fs = logspace(log10(0.005), log10(p.tvc_bw), 4000)';
 Ls = lp_eval(d, fs);
 ph = unwrap(angle(Ls));
-k = find(ph(1:end-1) <= -pi & ph(2:end) > -pi, 1);
+k = find(abs(angle(-Ls)) < 0.02 & abs(Ls) > 1, 1);
+if isempty(k)
+    [~, k] = min(abs(angle(-Ls)) + 10*(abs(Ls) <= 1));
+end
 o.fdf = fs(k); o.Lx = Ls(k); o.lgm = 20*log10(abs(Ls(k)));
 n0 = 0.05;                            % R：软支座相对刚度
 Ns = 1/abs(o.Lx);
@@ -125,10 +152,9 @@ k = d.K*I/(F*La);
 
 function e = lph(d, wi, f0)
 % 制导积分频率为 wi 时，f0 处开环相位与 -180 deg 之差（rad）。
+% 以 -180 deg 为零点的折叠相位差，取值 (-pi, pi]。
 d.wi = wi;
-f = logspace(log10(f0/20), log10(f0), 400)';
-ph = unwrap(angle(lp_eval(d, f)));
-e = ph(end) + pi;
+e = angle(-lp_eval(d, f0));
 
 
 function w = hann_w(n)

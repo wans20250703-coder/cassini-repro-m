@@ -47,8 +47,11 @@ r.ang = ph(end); r.Tm = Tm; r.tsid = tsid;
 r.ezs = ez(i0);
 r.ratio = r.ezs/r.ang;
 iw = t > ts + 600 & t < ts + Tm - 600;
-r.yamp = max(abs(eB(iw,2)));
+% 惯性系误差 dm*(sin φ, 1-cos φ) 在体系 Y 上为 dm*(cos φ - 1)：正弦幅值 dm、均值 -dm，
+% 故幅值取峰峰值之半，周期数按去均值后的上穿零点计数。
 yy = eB(iw,2);
+r.yamp = (max(yy) - min(yy))/2;
+yy = yy - mean(yy);
 r.ncy = sum(yy(1:end-1) < 0 & yy(2:end) >= 0);
 % 式 (16) 方差预算（论文代表值；N_walk、N_stability 论文未给值，取 0）
 Ts = tsid;
