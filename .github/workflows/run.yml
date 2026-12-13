@@ -22,7 +22,7 @@ jobs:
       - name: Run
         run: |
           mkdir -p reports
-          xvfb-run -a octave-cli --no-gui --quiet --eval "__mfile_encoding__('gbk'); ok = cas_main('ref/data'); exit(double(~ok));" > reports/console.txt 2>&1 || true
+          xvfb-run -a octave-cli --no-gui --quiet --eval "__mfile_encoding__('gbk'); graphics_toolkit('gnuplot'); ok = cas_main('ref/data'); exit(double(~ok));" > reports/console.txt 2>&1 || true
           tail -n 80 reports/console.txt
           rm -rf ref
       - name: Publish
