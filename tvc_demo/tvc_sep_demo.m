@@ -255,11 +255,16 @@ kk = find(r.t(1:k) >= c.tsep);
 if numel(kk) > 1
     plot(r.x(kk) + (ka - 1)*r.s, r.z(kk), ':', 'Color', [0.4 0.7 1.0], 'LineWidth', 1.2);
 end
+% 第三轴 Y（垂直纸面）按斜投影画：远离观察者的 -Y 方向画向左上，近侧 +Y 画向右下。
+% 俯仰转动绕 Y 轴，故帆板展开方向在屏幕上不变，只有板面内的 X 方向随姿态转动。
+ev = 0.42*[cos(130*pi/180); sin(130*pi/180)];
+% 远侧太阳帆板（-Y，被星体遮挡，先画）
+wing(P, R, ev, -1);
 % 星体
 bp(P, R, [-1 1 1 -1; -1.8 -1.8 1.6 1.6], [0.80 0.72 0.45]);
-xd = linspace(-2, 2, 25);
-bp(P, R, [xd, fliplr(xd); 2.6 - 0.6*(1 - (xd/2).^2), 2.6*ones(1,25)], [0.92 0.92 0.92]);
-ln(P, R, [0 0; 2.2 3.1], [0.9 0.9 0.9], 1.5);
+% 顶部相控阵天线（替换原抛物面天线）：支架 + 平板阵面，顶面画出辐射单元阵列
+ln(P, R, [0 0; 1.6 1.95], [0.75 0.75 0.75], 3);
+pa(P, R, ev);
 ln(P, R, [1 3.4; 0.8 0.8], [0.6 0.6 0.6], 1.5);   % 磁强计杆（示意）
 % 发动机支架与喷管（绕摆心转 dl）
 G = [0; -c.La];
@@ -295,6 +300,8 @@ else
         text(x0 - 1.6, Q(2) + 0.6, '0.35 m/s', 'Color', [0.45 0.75 0.95], 'FontSize', 10);
     end
 end
+% 近侧太阳帆板（+Y，最后画，位于星体之前）
+wing(P, R, ev, 1);
 % 推力作用线、质心
 if r.on(k)
     g = P + R*G; u = [sin(dl - th); cos(dl - th)];
@@ -365,6 +372,45 @@ end
 function bp(P, R, xy, col)
 q = R*xy + repmat(P, 1, size(xy, 2));
 fill(q(1,:), q(2,:), col, 'EdgeColor', 'none');
+
+
+function bp3(P, R, xz, yv, ev, col, ec)
+% 斜投影多边形：yv 为沿远离观察者方向（-Y）的距离，屏幕坐标 P + R*[x; z] + yv*ev
+q = R*xz + repmat(P, 1, size(xz, 2)) + ev*yv;
+fill(q(1,:), q(2,:), col, 'EdgeColor', ec);
+
+
+function wing(P, R, ev, sg)
+% 太阳帆板沿 Y 轴（sg = +1 近侧 / -1 远侧）展开：连接杆 + 4 块电池板
+zr = 0.2; hw = 0.7;
+q0 = R*[0; zr] + P + ev*(sg*1.0)*(-1);
+q1 = R*[0; zr] + P + ev*(sg*1.7)*(-1);
+plot([q0(1) q1(1)], [q0(2) q1(2)], '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 2.5);
+for j = 0:3
+    y0 = 1.7 + j*1.05; y1 = y0 + 1.0;
+    yv = -sg*[y0 y0 y1 y1];
+    bp3(P, R, [-hw hw hw -hw; zr zr zr zr], yv, ev, [0.10 0.18 0.48], [0.55 0.65 0.85]);
+    xs = linspace(-hw, hw, 4);
+    for i = 2:3
+        q = R*[xs(i) xs(i); zr zr] + repmat(P, 1, 2) + ev*(-sg*[y0 y1]);
+        plot(q(1,:), q(2,:), '-', 'Color', [0.35 0.45 0.70], 'LineWidth', 0.5);
+    end
+end
+
+
+function pa(P, R, ev)
+% 相控阵天线：3.0 m x 3.0 m 平板，厚 0.15 m，顶面 6x6 辐射单元
+hx = 1.5; hy = 1.5; z0 = 1.95; z1 = 2.10;
+bp3(P, R, [-hx hx hx -hx; z1 z1 z1 z1], [hy hy -hy -hy]*(-1), ev, [0.62 0.64 0.68], [0.85 0.85 0.88]);
+bp3(P, R, [-hx hx hx -hx; z0 z0 z1 z1], -[hy hy hy hy], ev, [0.45 0.47 0.52], [0.85 0.85 0.88]);
+n = 6; dx = 2*hx/n; dy = 2*hy/n; e = 0.28;
+for i = 1:n
+    for j = 1:n
+        xc = -hx + (i - 0.5)*dx; yc = -hy + (j - 0.5)*dy;
+        bp3(P, R, [xc-e*dx xc+e*dx xc+e*dx xc-e*dx; z1 z1 z1 z1], -[yc-e*dy yc-e*dy yc+e*dy yc+e*dy], ev, ...
+            [0.85 0.65 0.25], 'none');
+    end
+end
 
 
 function ln(P, R, xy, col, lw)
