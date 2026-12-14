@@ -22,7 +22,7 @@ function r = tvc_sep_demo(mkv, cs)
 %   12 台姿控发动机每台 10 N [D]，俯仰轴可用 4 台组成两对力偶、力臂 1.5 m [D]，
 %   最大俯仰控制力矩 4 x 10 x 1.5 = 60 N.m；
 %   分离后不更新控制器参数（控制器不知道质心已变）。
-% 图中文字为中文：MATLAB 用黑体（SimHei），Octave 用 Noto Sans CJK SC。
+% 图中文字为中文：MATLAB 用微软雅黑（Microsoft YaHei），Octave 用 Noto Sans CJK SC。
 if nargin < 1
     mkv = 1;
 end
@@ -199,7 +199,7 @@ function fn = cjk()
 if exist('OCTAVE_VERSION', 'builtin') ~= 0
     fn = 'Noto Sans CJK SC';
 else
-    fn = 'SimHei';
+    fn = 'Microsoft YaHei';
 end
 
 
@@ -244,7 +244,7 @@ grid on; xlim([-9 4]); ylim([-1 16]);
 xlabel('X (m)'); ylabel('Z (m)');
 legend([h1 h2], '卫星质心', '圆柱体', 'Location', 'northwest');
 title('惯性系轨迹');
-print(f, '-dpng', '-r100', fullfile(od, 'tvc_sep_curves.png'));
+print(f, '-dpng', '-r150', fullfile(od, 'tvc_sep_curves.png'));
 close(f);
 
 
@@ -296,7 +296,7 @@ h2 = plot(rb.x, rb.z, 'r-', 'LineWidth', 1.5);
 grid on; xlabel('X (m)'); ylabel('Z (m)');
 legend([h1 h2], '方案 A：TVC', '方案 B：12 台姿控', 'Location', 'northwest');
 title('惯性系质心轨迹');
-print(f, '-dpng', '-r100', fullfile(od, 'cmp_curves.png'));
+print(f, '-dpng', '-r150', fullfile(od, 'cmp_curves.png'));
 close(f);
 
 
@@ -333,11 +333,11 @@ for j = 1:numel(ks)
         panels(ra, c, k);
     else
         cA = c; cA.mode = 'tvc'; cB = c; cB.mode = 'rcs';
-        scene(ra, cA, k, 1, 3, sx, sz, [0 0 0.30 1], '方案 A：推力矢量控制（发动机摆动）', phs(ra.t(k), cA, 2), 2);
-        scene(rb, cB, k, 1, 3, sx, sz, [0.30 0 0.30 1], '方案 B：发动机固定 + 12 台姿控发动机', phs(rb.t(k), cB, 2), 2);
+        scene(ra, cA, k, 1, 3, sx, sz, [0 0 0.30 1], '方案 A：推力矢量控制', phs(ra.t(k), cA, 2), 2);
+        scene(rb, cB, k, 1, 3, sx, sz, [0.30 0 0.30 1], '方案 B：固定发动机 + 12 台姿控', phs(rb.t(k), cB, 2), 2);
         pancmp(ra, rb, c, k);
     end
-    print(f, '-dpng', '-r100', tmp);
+    print(f, '-dpng', '-r150', tmp);           % 1920 x 1080
     if ~oc
         im = imread(tmp);
         if mod(size(im, 1), 2) == 1
@@ -378,7 +378,7 @@ function scene(r, c, k, ka, kx, sx, sz, pos, ttl, txt, md)
 ax = axes('Position', pos);
 hold(ax, 'on');
 set(ax, 'Color', 'k', 'XColor', 'k', 'YColor', 'k', 'XTick', [], 'YTick', []);
-yl = [-6.8 16.8];
+yl = [-6.8 20.5];
 wp = pos(3)*1280; hp = pos(4)*720;
 xr = diff(yl)*wp/hp;
 if md == 1
@@ -465,17 +465,17 @@ end
 set(ax, 'DataAspectRatio', [1 1 1]);
 xlim(ax, xl); ylim(ax, yl);
 if md == 1
-    text(0.04, 0.965, sprintf('t = %5.2f s', t), 'Units', 'normalized', 'Color', 'w', 'FontSize', 15, 'FontWeight', 'bold');
-    text(0.04, 0.925, txt, 'Units', 'normalized', 'Color', [1 0.85 0.3], 'FontSize', 11, 'VerticalAlignment', 'top');
+    text(0.04, 0.945, sprintf('t = %5.2f s', t), 'Units', 'normalized', 'Color', 'w', 'FontSize', 14, 'FontWeight', 'bold');
+    text(0.04, 0.910, txt, 'Units', 'normalized', 'Color', [1 0.85 0.3], 'FontSize', 10, 'VerticalAlignment', 'top');
     text(0.04, 0.050, '×  原质心      ○  新质心      - -  推力作用线', 'Units', 'normalized', 'Color', [0.8 0.8 0.8], 'FontSize', 10);
-    text(0.04, 0.020, sprintf('质心偏移与角度放大 %d 倍显示（真实偏移 %.3f m）', ka, r.s), 'Units', 'normalized', ...
+    text(0.04, 0.020, sprintf('质心偏移 %.3f m', r.s), 'Units', 'normalized', ...
         'Color', [0.8 0.8 0.8], 'FontSize', 10);
 else
-    text(0.04, 0.970, ttl, 'Units', 'normalized', 'Color', 'w', 'FontSize', 12, 'FontWeight', 'bold');
-    text(0.04, 0.930, sprintf('t = %5.2f s', t), 'Units', 'normalized', 'Color', 'w', 'FontSize', 12);
-    text(0.04, 0.895, txt, 'Units', 'normalized', 'Color', [1 0.85 0.3], 'FontSize', 10, 'VerticalAlignment', 'top');
+    text(0.04, 0.950, ttl, 'Units', 'normalized', 'Color', 'w', 'FontSize', 11, 'FontWeight', 'bold');
+    text(0.04, 0.912, sprintf('t = %5.2f s', t), 'Units', 'normalized', 'Color', 'w', 'FontSize', 10);
+    text(0.04, 0.885, txt, 'Units', 'normalized', 'Color', [1 0.85 0.3], 'FontSize', 9, 'VerticalAlignment', 'top');
     text(0.04, 0.050, '×  原质心    ○  新质心    - -  推力线', 'Units', 'normalized', 'Color', [0.8 0.8 0.8], 'FontSize', 9);
-    text(0.04, 0.020, sprintf('角度按真实值，质心偏移放大 %d 倍（真实 %.3f m）', kx, r.s), 'Units', 'normalized', ...
+    text(0.04, 0.020, sprintf('质心偏移 %.3f m', r.s), 'Units', 'normalized', ...
         'Color', [0.8 0.8 0.8], 'FontSize', 9);
 end
 if md == 2
@@ -544,7 +544,7 @@ ca = [0.3 0.8 1]; cr = [1 0.4 0.35];
 tl = {'姿态角（蓝 A：TVC，红 B：姿控）', '方案 A：发动机摆角', '方案 B：力矩（红 偏心，蓝 姿控）', '推力方向偏离（蓝 A，红 B）'};
 lb = {'姿态 (°)', '摆角 (°)', '力矩 (N·m)', '方向 (°)'};
 for i = 1:4
-    ax = dax([0.665 0.775 - 0.235*(i-1) 0.32 0.165]);
+    ax = dax([0.665 0.765 - 0.235*(i-1) 0.32 0.155]);
     switch i
         case 1
             y1 = ra.th*180/pi; y2 = rb.th*180/pi; ex = [];
@@ -575,7 +575,7 @@ for i = 1:4
     plot([tn tn], [lo hi], '-', 'Color', [0.9 0.9 0.9]);
     xlim(ax, [0 c.tf]); ylim(ax, [lo hi]);
     ylabel(lb{i}, 'Color', 'w', 'FontSize', 9);
-    title(tl{i}, 'Color', 'w', 'FontSize', 10);
+    title(tl{i}, 'Color', 'w', 'FontSize', 9);
     if i == 4
         xlabel('时间 (s)', 'Color', 'w');
     else

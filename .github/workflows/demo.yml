@@ -29,7 +29,7 @@ jobs:
           for d in frames:tvc_sep frames_cmp:cmp; do
             fd=${d%%:*}; nm=${d##*:}
             if ls $fd/f*.png >/dev/null 2>&1; then
-              ffmpeg -y -loglevel error -framerate 25 -i $fd/f%04d.png -vf pad=1280:720:0:0 -c:v libx264 -pix_fmt yuv420p -crf 18 $nm.mp4
+              ffmpeg -y -loglevel error -framerate 25 -i $fd/f%04d.png -vf pad=1920:1080:0:0 -c:v libx264 -pix_fmt yuv420p -crf 18 $nm.mp4
               rm -rf $fd
             fi
           done
