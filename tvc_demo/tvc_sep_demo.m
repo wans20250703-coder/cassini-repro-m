@@ -281,7 +281,7 @@ h1 = plot(t, rb.te, 'r-', 'LineWidth', 1.5);
 h2 = plot(t, rb.u, 'b-', 'LineWidth', 1.2);
 h3 = plot([0 c.tf], [c.Tm c.Tm], 'k--', [0 c.tf], -[c.Tm c.Tm], 'k--');
 grid on; xlabel('时间 (s)'); ylabel('力矩 (N·m)');
-legend([h1 h2 h3(1)], '主发动机偏心力矩', '姿控发动机力矩', '姿控能力 ±60', 'Location', 'southwest');
+legend([h1 h2 h3(1)], '主发动机偏心力矩', '姿控发动机力矩', '姿控能力 ±60', 'Location', 'east');
 title('方案 B：偏心力矩超过姿控能力');
 subplot(2,3,5);
 shade(tb, ylim_(ra.thr*180/pi.*ra.on, rb.thr*180/pi.*rb.on));
@@ -578,6 +578,8 @@ for i = 1:4
     title(tl{i}, 'Color', 'w', 'FontSize', 10);
     if i == 4
         xlabel('时间 (s)', 'Color', 'w');
+    else
+        set(ax, 'XTickLabel', {});     % 只在最下一幅标时间刻度，避免与下一幅标题重叠
     end
 end
 
