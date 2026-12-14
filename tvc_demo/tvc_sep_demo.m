@@ -675,7 +675,7 @@ plot(q(1,:), q(2,:), '-', 'Color', col, 'LineWidth', lw);
 function [x, z] = stars()
 u = rnd_n(400, 777);
 x = -10 + 16*(0.5 + 0.5*tanh(u(1:200)));
-z = -6 + 23*(0.5 + 0.5*tanh(u(201:400)));
+z = -6.8 + 27.3*(0.5 + 0.5*tanh(u(201:400)));
 
 
 function shade(tb, yl)
