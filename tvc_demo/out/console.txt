@@ -1,25 +1,55 @@
 è®¾è®¡ TVC è¡¥å¿å™¨ï¼ˆlp_dsnï¼Œä¸ Stage 2 ç›¸åŒï¼‰...
 TVCï¼šBW 0.230 Hzï¼ŒGM 8.99 dBï¼ŒPM 36.2 deg
-TVC design: BW 0.230 Hz, GM 8.99 dB, PM 36.2 deg
-Mass before/after separation: 3673.7 / 3353.7 kg
-CoM shift: 0.124 m to +X; required gimbal angle atan(s/La) = 2.841 deg
-Pitch inertia before/after: 8157.3 / 7535.3 kg.m^2
-Disturbance torque at ignition: -54.8 N.m
-Peak gimbal angle: 4.31 deg (limit 6.0 deg)
-Gimbal at burn end: 2.805 deg (required 2.841 deg)
-Peak attitude error: 0.573 deg; at burn end -0.525 deg
-Burn dV: 1.317 m/s (along burn axis 1.315, lateral 0.076)
-Thrust direction at burn end: 3.33 deg from burn axis
-è§†é¢‘å¸§ 50 / 551
-è§†é¢‘å¸§ 100 / 551
-è§†é¢‘å¸§ 150 / 551
-è§†é¢‘å¸§ 200 / 551
-è§†é¢‘å¸§ 250 / 551
-è§†é¢‘å¸§ 300 / 551
-è§†é¢‘å¸§ 350 / 551
-è§†é¢‘å¸§ 400 / 551
-è§†é¢‘å¸§ 450 / 551
-è§†é¢‘å¸§ 500 / 551
-è§†é¢‘å¸§ 550 / 551
+tvc_sep è§†é¢‘å¸§ 50 / 551
+tvc_sep è§†é¢‘å¸§ 100 / 551
+tvc_sep è§†é¢‘å¸§ 150 / 551
+tvc_sep è§†é¢‘å¸§ 200 / 551
+tvc_sep è§†é¢‘å¸§ 250 / 551
+tvc_sep è§†é¢‘å¸§ 300 / 551
+tvc_sep è§†é¢‘å¸§ 350 / 551
+tvc_sep è§†é¢‘å¸§ 400 / 551
+tvc_sep è§†é¢‘å¸§ 450 / 551
+tvc_sep è§†é¢‘å¸§ 500 / 551
+tvc_sep è§†é¢‘å¸§ 550 / 551
 Octave æ—  VideoWriterï¼šå¸§åºåˆ—åœ¨ /home/runner/work/cassini-repro-m/cassini-repro-m/tvc_demo/out/framesï¼Œç”¨ ffmpeg åˆæˆï¼š
   ffmpeg -framerate 25 -i f%04d.png -c:v libx264 -pix_fmt yuv420p tvc_sep.mp4
+cmp è§†é¢‘å¸§ 50 / 551
+cmp è§†é¢‘å¸§ 100 / 551
+cmp è§†é¢‘å¸§ 150 / 551
+cmp è§†é¢‘å¸§ 200 / 551
+cmp è§†é¢‘å¸§ 250 / 551
+cmp è§†é¢‘å¸§ 300 / 551
+cmp è§†é¢‘å¸§ 350 / 551
+cmp è§†é¢‘å¸§ 400 / 551
+cmp è§†é¢‘å¸§ 450 / 551
+cmp è§†é¢‘å¸§ 500 / 551
+cmp è§†é¢‘å¸§ 550 / 551
+Octave æ—  VideoWriterï¼šå¸§åºåˆ—åœ¨ /home/runner/work/cassini-repro-m/cassini-repro-m/tvc_demo/out/frames_cmpï¼Œç”¨ ffmpeg åˆæˆï¼š
+  ffmpeg -framerate 25 -i f%04d.png -c:v libx264 -pix_fmt yuv420p cmp.mp4
+TVC ²¹³¥Æ÷£ºBW 0.230 Hz£¬GM 8.99 dB£¬PM 36.2 deg
+
+ÑİÊ¾Ò»£ºÔ²ÖùÌå 320 kg£¬TVC
+  ·ÖÀëÇ°/ºóÖÊÁ¿ 3673.7 / 3353.7 kg£¬ÖÊĞÄÆ«ÒÆ 0.124 m£¬ËùĞè°Ú½Ç atan(s/La) = 2.84 deg
+  µã»ğË²¼äÆ«ĞÄÁ¦¾Ø -54.8 N.m
+  ×î´ó°Ú½Ç 4.31 deg£¨ÏŞ·ù 6.0 deg£©£¬µã»ğ½áÊø°Ú½Ç 2.81 deg
+  ×î´ó×ËÌ¬Îó²î 0.57 deg£¬µã»ğ½áÊø -0.53 deg£¬·ÂÕæ½áÊø -0.53 deg
+  µã»ğ½áÊø½ÇËÙ¶È -0.00 deg/s
+  ËÙ¶ÈÔöÁ¿ 1.317 m/s£¨ÑØµã»ğ·½Ïò 1.315£¬ºáÏò 0.076£©£¬µã»ğ½áÊøÍÆÁ¦·½ÏòÆ«Àë 3.33 deg
+
+¶Ô±È·½°¸ A£ºÔ²ÖùÌå 600 kg£¬TVC
+  ·ÖÀëÇ°/ºóÖÊÁ¿ 3673.7 / 3073.7 kg£¬ÖÊĞÄÆ«ÒÆ 0.254 m£¬ËùĞè°Ú½Ç atan(s/La) = 5.80 deg
+  µã»ğË²¼äÆ«ĞÄÁ¦¾Ø -112.1 N.m
+  ×î´ó°Ú½Ç 8.95 deg£¨ÏŞ·ù 10.0 deg£©£¬µã»ğ½áÊø°Ú½Ç 5.70 deg
+  ×î´ó×ËÌ¬Îó²î 1.16 deg£¬µã»ğ½áÊø -1.07 deg£¬·ÂÕæ½áÊø -1.09 deg
+  µã»ğ½áÊø½ÇËÙ¶È -0.00 deg/s
+  ËÙ¶ÈÔöÁ¿ 1.437 m/s£¨ÑØµã»ğ·½Ïò 1.427£¬ºáÏò 0.169£©£¬µã»ğ½áÊøÍÆÁ¦·½ÏòÆ«Àë 6.77 deg
+
+¶Ô±È·½°¸ B£ºÔ²ÖùÌå 600 kg£¬·¢¶¯»ú¹Ì¶¨ + 12 Ì¨×Ë¿Ø·¢¶¯»ú
+  ·ÖÀëÇ°/ºóÖÊÁ¿ 3673.7 / 3073.7 kg£¬ÖÊĞÄÆ«ÒÆ 0.254 m£¬ËùĞè°Ú½Ç atan(s/La) = 5.80 deg
+  µã»ğË²¼äÆ«ĞÄÁ¦¾Ø -112.1 N.m
+  ·¢¶¯»ú¹Ì¶¨£¬×Ë¿Ø×î´óÁ¦¾Ø 60.0 N.m
+  ×î´ó×ËÌ¬Îó²î 39.14 deg£¬µã»ğ½áÊø -21.89 deg£¬·ÂÕæ½áÊø -39.14 deg
+  µã»ğ½áÊø½ÇËÙ¶È -4.36 deg/s
+  ËÙ¶ÈÔöÁ¿ 1.428 m/s£¨ÑØµã»ğ·½Ïò 1.417£¬ºáÏò 0.182£©£¬µã»ğ½áÊøÍÆÁ¦·½ÏòÆ«Àë 21.89 deg
+·½°¸ B£ºÆ«ĞÄÁ¦¾Ø F*s = 112.1 N.m£¬×Ë¿Ø×î´óÁ¦¾Ø 60.0 N.m£»ÄÜ¿Ø×¡µÄ×î´óÖÊĞÄÆ«ÒÆ Tm/F = 0.136 m
+

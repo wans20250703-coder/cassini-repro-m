@@ -1,10 +1,26 @@
-TVC design: BW 0.230 Hz, GM 8.99 dB, PM 36.2 deg
-Mass before/after separation: 3673.7 / 3353.7 kg
-CoM shift: 0.124 m to +X; required gimbal angle atan(s/La) = 2.841 deg
-Pitch inertia before/after: 8157.3 / 7535.3 kg.m^2
-Disturbance torque at ignition: -54.8 N.m
-Peak gimbal angle: 4.31 deg (limit 6.0 deg)
-Gimbal at burn end: 2.805 deg (required 2.841 deg)
-Peak attitude error: 0.573 deg; at burn end -0.525 deg
-Burn dV: 1.317 m/s (along burn axis 1.315, lateral 0.076)
-Thrust direction at burn end: 3.33 deg from burn axis
+TVC 补偿器：BW 0.230 Hz，GM 8.99 dB，PM 36.2 deg
+
+演示一：圆柱体 320 kg，TVC
+  分离前/后质量 3673.7 / 3353.7 kg，质心偏移 0.124 m，所需摆角 atan(s/La) = 2.84 deg
+  点火瞬间偏心力矩 -54.8 N.m
+  最大摆角 4.31 deg（限幅 6.0 deg），点火结束摆角 2.81 deg
+  最大姿态误差 0.57 deg，点火结束 -0.53 deg，仿真结束 -0.53 deg
+  点火结束角速度 -0.00 deg/s
+  速度增量 1.317 m/s（沿点火方向 1.315，横向 0.076），点火结束推力方向偏离 3.33 deg
+
+对比方案 A：圆柱体 600 kg，TVC
+  分离前/后质量 3673.7 / 3073.7 kg，质心偏移 0.254 m，所需摆角 atan(s/La) = 5.80 deg
+  点火瞬间偏心力矩 -112.1 N.m
+  最大摆角 8.95 deg（限幅 10.0 deg），点火结束摆角 5.70 deg
+  最大姿态误差 1.16 deg，点火结束 -1.07 deg，仿真结束 -1.09 deg
+  点火结束角速度 -0.00 deg/s
+  速度增量 1.437 m/s（沿点火方向 1.427，横向 0.169），点火结束推力方向偏离 6.77 deg
+
+对比方案 B：圆柱体 600 kg，发动机固定 + 12 台姿控发动机
+  分离前/后质量 3673.7 / 3073.7 kg，质心偏移 0.254 m，所需摆角 atan(s/La) = 5.80 deg
+  点火瞬间偏心力矩 -112.1 N.m
+  发动机固定，姿控最大力矩 60.0 N.m
+  最大姿态误差 39.14 deg，点火结束 -21.89 deg，仿真结束 -39.14 deg
+  点火结束角速度 -4.36 deg/s
+  速度增量 1.428 m/s（沿点火方向 1.417，横向 0.182），点火结束推力方向偏离 21.89 deg
+方案 B：偏心力矩 F*s = 112.1 N.m，姿控最大力矩 60.0 N.m；能控住的最大质心偏移 Tm/F = 0.136 m
