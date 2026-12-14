@@ -15,7 +15,8 @@ jobs:
       - name: Install Octave and ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y octave gnuplot xvfb ffmpeg
+          sudo apt-get install -y octave gnuplot xvfb ffmpeg fonts-noto-cjk
+          fc-list | grep -c 'Noto Sans CJK' || true
       - name: Run demo
         run: |
           mkdir -p tvc_demo/out
@@ -25,10 +26,13 @@ jobs:
       - name: Encode video
         run: |
           cd tvc_demo/out
-          if ls frames/f*.png >/dev/null 2>&1; then
-            ffmpeg -y -loglevel error -framerate 25 -i frames/f%04d.png -vf pad=1280:720:0:0 -c:v libx264 -pix_fmt yuv420p -crf 18 tvc_sep.mp4
-            rm -rf frames
-          fi
+          for d in frames:tvc_sep frames_cmp:cmp; do
+            fd=${d%%:*}; nm=${d##*:}
+            if ls $fd/f*.png >/dev/null 2>&1; then
+              ffmpeg -y -loglevel error -framerate 25 -i $fd/f%04d.png -vf pad=1280:720:0:0 -c:v libx264 -pix_fmt yuv420p -crf 18 $nm.mp4
+              rm -rf $fd
+            fi
+          done
           ls -la
       - name: Publish
         if: always()
