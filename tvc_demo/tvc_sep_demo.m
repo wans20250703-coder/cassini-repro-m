@@ -23,7 +23,8 @@ function r = tvc_sep_demo(mkv, cs)
 %   12 台姿控发动机每台 10 N [D]，俯仰轴可用 4 台组成两对力偶、力臂 1.5 m [D]，
 %   最大俯仰控制力矩 4 x 10 x 1.5 = 60 N.m；
 %   分离后不更新控制器参数（控制器不知道质心已变）。
-%   对比视频中方案 B 的画面姿态放大显示，视频结束时翻滚 2 圈（曲线为真实值）。
+%   对比视频和对比曲线中方案 B 的姿态为翻滚示意：点火期间按仿真姿态放大，关机后保持关机时的
+%   角速度继续翻滚，放大倍数使 22 s 时正好翻滚 2 圈；cmp.csv 和 summary.txt 为真实仿真值。
 % 图中文字为中文：MATLAB 用微软雅黑（Microsoft YaHei），Octave 用 Noto Sans CJK SC。
 if nargin < 1
     mkv = 1;
@@ -72,14 +73,31 @@ if any(strcmp(cs, {'all', 'cmp'}))
         c.F*rb.s, c.Tm, c.Tm/c.F);
     csv_w(fullfile(od, 'cmp.csv'), [hdr(), {'B_theta_deg','B_rcs_torque_Nm','B_engine_torque_Nm','B_thrust_dir_deg'}], ...
         [dat(ra), rb.th*180/pi, rb.u, rb.te, rb.thr*180/pi]);
-    crv2(ra, rb, c2, od);
+    rbd = tumb(rb, c2);      % 方案 B 翻滚示意数据（只用于对比视频和对比曲线；CSV、summary 为真实值）
+    crv2(ra, rbd, c2, od);
     if mkv
-        vid(ra, rb, c2, od, 'cmp', 2);
+        vid(ra, rbd, c2, od, 'cmp', 2);
     end
     r = struct('A', ra, 'B', rb);
 end
 fclose(fid);
 type(fullfile(od, 'summary.txt'));
+
+
+function q = tumb(r, c)
+% 方案 B 翻滚示意：点火期间按仿真姿态放大；关机后不再减速，保持关机时的角速度继续翻滚；
+% 放大倍数使仿真结束时正好翻滚 nt 圈。姿控力矩在关机后置零（与持续翻滚一致）。
+nt = 2;                                   % 翻滚圈数，改 3 即 3 圈
+k1 = find(r.t < c.tig + c.tb, 1, 'last');
+ia = r.t > r.t(k1);
+th = r.th; w = r.w;
+th(ia) = r.th(k1) + r.w(k1)*(r.t(ia) - r.t(k1));
+w(ia) = r.w(k1);
+kb = 2*pi*nt/abs(th(end));
+q = r;
+q.th = kb*th; q.w = kb*w;
+q.thr = q.dl - q.th;
+q.u(ia) = 0;
 
 
 function h = hdr()
@@ -261,14 +279,14 @@ h1 = plot(t, ra.th*180/pi, 'b-', 'LineWidth', 1.5);
 h2 = plot(t, rb.th*180/pi, 'r-', 'LineWidth', 1.5);
 grid on; xlabel('时间 (s)'); ylabel('姿态角 (°)');
 legend([h1 h2], '方案 A：TVC', '方案 B：12 台姿控', 'Location', 'southwest');
-title('姿态角对比');
+title('姿态角对比（方案 B 翻滚为示意）');
 subplot(2,3,2);
 shade(tb, ylim_(ra.w*180/pi, rb.w*180/pi));
 h1 = plot(t, ra.w*180/pi, 'b-', 'LineWidth', 1.5);
 h2 = plot(t, rb.w*180/pi, 'r-', 'LineWidth', 1.5);
 grid on; xlabel('时间 (s)'); ylabel('角速度 (°/s)');
 legend([h1 h2], '方案 A：TVC', '方案 B：12 台姿控', 'Location', 'southwest');
-title('角速度对比');
+title('角速度对比（方案 B 翻滚为示意）');
 subplot(2,3,3);
 shade(tb, ylim_(ra.dl*180/pi, ra.dq*180/pi));
 h1 = plot(t, ra.dl*180/pi, 'b-', 'LineWidth', 1.5);
@@ -305,7 +323,7 @@ close(f);
 
 function vid(ra, rb, c, od, nm, md)
 % 视频：md = 1 演示一（左场景 + 右 3 条曲线）；md = 2 对比（两个场景并排 + 右 4 条曲线）。
-% 演示一的质心偏移和角度放大 5 倍显示；对比演示方案 A 角度按真实值，方案 B 画面姿态放大至结束时翻滚 2 圈；
+% 演示一的质心偏移和角度放大 5 倍显示；对比演示角度按传入数据画（方案 B 传入的是翻滚示意数据）；
 % 对比演示质心偏移放大 3 倍。
 fps = 25;
 oc = exist('OCTAVE_VERSION', 'builtin') ~= 0;
@@ -329,9 +347,6 @@ f = fig(1280, 720, 'k');
 [sx, sz] = stars();
 kt = [2 4.5 6.6 8 11 15.5 20];
 kd = false(size(kt));
-if md == 2
-    kb = 4*pi/max(abs(rb.th));     % 方案 B 画面姿态放大，视频结束时翻滚 2 圈（改 6*pi 为 3 圈）
-end
 for j = 1:numel(ks)
     k = ks(j);
     set(0, 'CurrentFigure', f); clf(f);
@@ -341,7 +356,7 @@ for j = 1:numel(ks)
     else
         cA = c; cA.mode = 'tvc'; cB = c; cB.mode = 'rcs';
         scene(ra, cA, k, 1, 3, sx, sz, [0 0 0.30 1], '方案 A：推力矢量控制', phs(ra.t(k), cA, 2), 2);
-        scene(rb, cB, k, kb, 3, sx, sz, [0.30 0 0.30 1], '方案 B：固定发动机 + 12 台姿控', phs(rb.t(k), cB, 2), 2);
+        scene(rb, cB, k, 1, 3, sx, sz, [0.30 0 0.30 1], '方案 B：固定发动机 + 12 台姿控', phs(rb.t(k), cB, 2), 2);
         pancmp(ra, rb, c, k);
     end
     print(f, '-dpng', '-r150', tmp);           % 1920 x 1080
