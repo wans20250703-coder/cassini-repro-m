@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>卫星主发动机推力矢量控制（TVC）——职称竞评 PPT 设计方案与技术细节</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #1a1a1a; }
+h1 { font-size: 19pt; color: #0b2a4a; border-bottom: 3px solid #0b2a4a; padding-bottom: 4px; margin-top: 0; }
+h2 { font-size: 14pt; color: #0b2a4a; border-left: 6px solid #e07a1f; padding-left: 8px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #133e6b; margin: 14px 0 4px 0; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #9aa7b5; padding: 4px 6px; vertical-align: top; }
+th { background: #dfe8f2; color: #0b2a4a; }
+.eq { font-family: "Noto Serif CJK SC", "Times New Roman", serif; font-size: 11.5pt; background: #f4f6f9; border-left: 3px solid #133e6b; padding: 5px 10px; margin: 5px 0; }
+.eq .n { float: right; color: #666; font-size: 9.5pt; }
+.box { border: 1px solid #c9d3de; background: #fbfcfe; padding: 8px 10px; margin: 8px 0; page-break-inside: avoid; }
+.warn { border: 1px solid #e0a35a; background: #fff6ea; padding: 8px 10px; margin: 8px 0; page-break-inside: avoid; }
+.ai { border: 2px dashed #0b2a4a; background: #eef4fb; padding: 8px 10px; margin: 8px 0; }
+code, pre { font-family: "Noto Sans Mono CJK SC", Consolas, monospace; font-size: 9pt; }
+pre { background: #f4f6f9; border: 1px solid #d5dde6; padding: 6px 8px; white-space: pre-wrap; page-break-inside: avoid; }
+.grid { position: relative; width: 100%; height: 330px; border: 2px solid #0b2a4a; background: #0d1b2e; margin: 8px 0 4px 0; font-size: 8.5pt; color: #fff; }
+.z { position: absolute; border: 1px dashed #8fb3d9; padding: 3px 5px; box-sizing: border-box; overflow: hidden; }
+.z b { color: #ffd27a; }
+.small { font-size: 9pt; color: #444; }
+.img2 { display: flex; gap: 8px; }
+.img2 figure { margin: 0; flex: 1; }
+.img2 img { width: 100%; border: 1px solid #999; }
+figcaption { font-size: 8.5pt; color: #555; text-align: center; }
+.pb { page-break-before: always; }
+ul, ol { margin: 4px 0 6px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>卫星主发动机推力矢量控制（TVC）<br><span style="font-size:13pt">职称竞评 PPT 单页设计方案与技术细节说明</span></h1>
+<p class="small">用途：交给另一个 AI 制作 PPT 的设计输入。第 1~4 章是版式与制作要求，第 5~9 章是技术内容。仿真数据来自 MATLAB 平台 cassini-repro-m（tvc-demo 分支）的 <code>tvc_sep_demo.m</code>。本文所有数值都可追溯到该程序或 AIAA 2005-6269 论文；制作 PPT 时不得改动或新增数值。</p>
+
+<div class="ai">
+<b>给 PPT 制作 AI 的硬性要求（摘要）</b>
+<ol>
+<li>做 <b>1 页主页面</b>（16:9），可选再做 1~2 页备用页（答辩追问时使用），不要把所有内容塞进主页面。</li>
+<li>主页面上 <b>同一时刻只允许一个视频在播放</b>；另一个视频用“封面帧 + 点击播放”。</li>
+<li>主页面采用 <b>深色背景</b>（与视频黑色背景一致）；白底曲线图必须放在浅色圆角卡片中，或替换为视频关键帧。</li>
+<li>公式只放 3 条核心公式（第 3.2 节），其余公式放备用页。</li>
+<li>所有数值按第 7 章表格原样使用，不四舍五入成别的值，不自行编造性能指标。</li>
+<li>“国内首次”的措辞按第 9.3 节处理，不得写成无条件的绝对表述。</li>
+</ol>
+</div>
+
+<h2>1. 页面目标与讲述逻辑</h2>
+<p>评委要在 1 分钟左右看懂三件事：<b>问题</b>（卫星分离/释放载荷后质心偏移，主发动机推力不再过质心，产生干扰力矩）、<b>方法</b>（摇摆主发动机，使推力自动对准新质心，即推力矢量控制）、<b>效果</b>（与只用 12 台姿控发动机的方案对比，TVC 能控住，姿控方案翻滚失控）。</p>
+<table>
+<tr><th style="width:16%">讲述顺序</th><th style="width:44%">讲解词要点（约 60 s）</th><th>页面上对应元素</th></tr>
+<tr><td>① 问题（10 s）</td><td>卫星释放 600 kg 舱段后，质心偏移 0.254 m；441.9 N 主发动机点火时产生 112 N·m 偏心力矩。</td><td>标题下的“问题一句话”+ 公式 (1)</td></tr>
+<tr><td>② 方法（20 s）</td><td>发动机万向摆动，双超前校正 + 增益调度，闭环自动把推力线拉到新质心；稳态摆角 δ* = arctan(s/L<sub>a</sub>)。</td><td>右上“控制原理”框 + 公式 (2)(3) + 小框图</td></tr>
+<tr><td>③ 效果（20 s）</td><td>播放对比视频：左 A 推力矢量控制姿态偏差约 1°，右 B 姿控发动机满推力 60 N·m 仍压不住，翻滚失控。</td><td>左侧主视频区（cmp.mp4）</td></tr>
+<tr><td>④ 结论（10 s）</td><td>控制力矩能力 192 N·m 对 60 N·m；不额外消耗姿控推进剂；适应质心变化。</td><td>底部对比条（4 项）+ 结论句</td></tr>
+</table>
+
+<h2>2. 素材清单</h2>
+<table>
+<tr><th>文件（tvc_demo/out/）</th><th>内容</th><th>分辨率/时长</th><th>在 PPT 中的用法</th></tr>
+<tr><td><code>cmp.mp4</code></td><td>对比视频：左两个场景并排（A 推力矢量控制 / B 固定发动机 + 12 台姿控），右侧 4 条同步曲线</td><td>1920×1080，22 s</td><td><b>主视频</b>，主页面左侧大区，点击后播放</td></tr>
+<tr><td><code>tvc_sep.mp4</code></td><td>单独的推力矢量控制演示：圆柱体分离、发动机来回摆动、推力线对准新质心，右侧 3 条曲线</td><td>1920×1080，22 s</td><td><b>辅助视频</b>：主页面右下小窗只放封面帧（<code>tvc_sep_key_05_t11.0s.png</code>），点击后全屏播放；或移到备用页</td></tr>
+<tr><td><code>tvc_sep_curves.png</code></td><td>6 幅曲线（摆角、姿态、力矩、推力方向、速度、轨迹），白底</td><td>2100×1350</td><td>备用页使用；主页面最多裁出“摆角”一幅放进白色卡片</td></tr>
+<tr><td><code>cmp_curves.png</code></td><td>对比 6 幅曲线，白底</td><td>2100×1350</td><td>备用页使用，不要放主页面（与 cmp.mp4 右侧曲线重复）</td></tr>
+<tr><td><code>cmp_key_*.png</code>、<code>tvc_sep_key_*.png</code></td><td>视频关键帧（2、4.5、6.6、8、11、15.5、20 s）</td><td>1920×1080</td><td>视频封面帧；打印版 / PDF 版讲义中替代视频</td></tr>
+</table>
+<div class="img2">
+<figure><img src="../out/cmp_key_06_t15.5s.png"><figcaption>cmp.mp4 关键帧示意（以最终运行结果为准）</figcaption></figure>
+<figure><img src="../out/tvc_sep_key_05_t11.0s.png"><figcaption>tvc_sep.mp4 关键帧示意（以最终运行结果为准）</figcaption></figure>
+</div>
+<p class="small">注：上面两张是早期运行的截图，构图可能与最终版不同（最终版圆柱体为立放、与星体等高，方案 B 姿控发动机有火焰并翻滚 2 圈）。制作时请使用用户最终运行生成的文件。</p>
+
+<h2>3. 视觉冲突分析与解决办法</h2>
+<table>
+<tr><th style="width:24%">冲突</th><th style="width:36%">原因</th><th>解决办法</th></tr>
+<tr><td>两个视频同时动</td><td>评委视线被两个动态区域拉扯，看不清任何一个</td><td>只有 cmp.mp4 播放；tvc_sep.mp4 用静态封面帧，点击后全屏播放（PPT“播放→全屏播放”），播完返回</td></tr>
+<tr><td>曲线重复</td><td>cmp.mp4 右侧已经有 4 条曲线，再放 cmp_curves.png 内容重复</td><td>主页面不放 cmp_curves.png；需要静态曲线时只裁“摆角”一幅（tvc_sep_curves.png 左上子图）</td></tr>
+<tr><td>黑底视频 + 白底页面 / 白底曲线图</td><td>大块黑白交替，画面破碎</td><td>页面用深蓝背景 #0D1B2E；白底曲线放在白色圆角卡片里，卡片四周留 8 px 间距</td></tr>
+<tr><td>视频内中文 + 页面中文字号不一</td><td>视频缩小后字号约 8~9 pt，与页面 14 pt 正文差异大</td><td>主视频区宽度不小于页面宽度的 58%；页面正文用 12~14 pt；不要在视频上叠加文字</td></tr>
+<tr><td>颜色语义冲突</td><td>视频中蓝 = 方案 A，红 = 方案 B；页面若用红色表示“优势”会混淆</td><td>页面沿用：蓝/青 #4CC3FF = TVC（方案 A）；红橙 #FF6A55 = 姿控方案（方案 B）；强调色金黄 #FFD27A 只用于关键数字</td></tr>
+<tr><td>公式与视频争夺注意力</td><td>公式多，评委在视频播放时读公式</td><td>主页面只放 3 条公式；动画顺序：先公式与原理，再点击播放视频，最后出现结论条</td></tr>
+</table>
+
+<h2>4. 主页面版式（16:9，13.33 in × 7.5 in）</h2>
+<div class="grid">
+  <div class="z" style="left:1%;top:1.5%;width:98%;height:10%;"><b>A 标题栏</b>：卫星主发动机推力矢量控制——质心突变下的轨道机动姿态稳定　｜　右端小字：国内卫星平台首创应用（措辞见 9.3）</div>
+  <div class="z" style="left:1%;top:13%;width:58%;height:6%;"><b>B 问题一句话</b>：分离 600 kg 舱段后质心偏移 0.254 m，441.9 N 主发动机产生 112 N·m 偏心力矩</div>
+  <div class="z" style="left:1%;top:20%;width:58%;height:59%;"><b>C 主视频区</b>：cmp.mp4（16:9，宽 58%）<br>封面帧 cmp_key_04_t08.0s.png；点击播放<br>视频下沿贴两枚小标签：“A 推力矢量控制：稳定” 蓝；“B 12 台姿控：翻滚失控” 红</div>
+  <div class="z" style="left:61%;top:13%;width:38%;height:38%;"><b>D 控制原理框</b><br>公式 (1) 偏心力矩<br>公式 (2) 稳态配平摆角<br>公式 (3) TVC 控制律（双超前 + 增益调度）<br>下方一行小框图：姿态误差 → 双超前 → K=I/(F·L<sub>a</sub>) → 限幅 → EGA 作动器 → 发动机摆角 → 星体</div>
+  <div class="z" style="left:61%;top:53%;width:18.5%;height:26%;"><b>E 辅助视频封面</b><br>tvc_sep_key_05<br>“▶ 推力矢量控制过程”<br>点击全屏播放</div>
+  <div class="z" style="left:80.5%;top:53%;width:18.5%;height:26%;"><b>F 关键指标</b><br>摆角 9.1° 峰值 → 5.7° 稳态<br>姿态偏差 ≤1.2°<br>ΔV 1.43 m/s</div>
+  <div class="z" style="left:1%;top:81%;width:98%;height:17%;"><b>G 对比条（4 格横排）</b>：控制力矩能力 192 vs 60 N·m ｜ 姿控推进剂额外消耗 无 vs 持续满推力 ｜ 质心变化适应 自动配平 vs 超过 0.136 m 失控 ｜ 代价 摆动机构 + 作动器 vs 无新增硬件<br>最右：<b>结论句</b>“质心偏移超过姿控能力边界时，推力矢量控制是唯一可行方案”</div>
+</div>
+<p class="small">图示为区域划分，百分比为相对页面宽/高的位置。字号建议：标题 28 pt；问题句 16 pt；原理框公式 14 pt、说明 11 pt；对比条 12 pt；关键数字 18 pt 金黄色。</p>
+
+<h3>4.1 各区文案（直接使用）</h3>
+<table>
+<tr><th style="width:10%">区</th><th>文案</th></tr>
+<tr><td>A</td><td>主标题：<b>卫星主发动机推力矢量控制</b>；副标题：质心突变条件下的轨道机动姿态稳定</td></tr>
+<tr><td>B</td><td>释放 600 kg 舱段 → 质心偏移 0.254 m → 441.9 N 主发动机产生 112 N·m 偏心力矩，超过 12 台姿控发动机 60 N·m 的控制能力</td></tr>
+<tr><td>D</td><td>见 3.2 节三条公式；框图见 6.1 节（单行简化版）</td></tr>
+<tr><td>F</td><td>方案 A（TVC）：摆角峰值 9.1°、稳态 5.7°（理论配平 5.8°）；姿态偏差最大 1.2°；轨道机动 ΔV 1.43 m/s<br>方案 B（姿控）：点火结束姿态 −23.8°，角速度 −4.7 °/s，失控</td></tr>
+<tr><td>G</td><td>见 8.1 节对比表中的前 4 行（精简为短语）</td></tr>
+</table>
+
+<h3>4.2 动画顺序</h3>
+<ol>
+<li>进入页面：A、B、D 区淡入（0.5 s），C 区显示封面帧。</li>
+<li>单击 1：C 区 cmp.mp4 播放（22 s）。讲解③。</li>
+<li>单击 2：F 区数字逐项出现；G 区对比条从左到右擦除出现。</li>
+<li>如评委追问过程细节：单击 E 区封面，tvc_sep.mp4 全屏播放。</li>
+</ol>
+
+<h3>4.3 3.2 节：主页面三条核心公式</h3>
+<div class="eq">τ<sub>e</sub> = F ( L<sub>a</sub> sin δ − s cos δ ) ≈ F ( L<sub>a</sub> δ − s )<span class="n">(1) 推力对新质心的力矩</span></div>
+<div class="eq">δ* = arctan ( s / L<sub>a</sub> )，　s = m<sub>c</sub> r<sub>c</sub> / ( m<sub>0</sub> − m<sub>c</sub> )<span class="n">(2) 稳态配平摆角 / 质心偏移</span></div>
+<div class="eq">δ<sub>c</sub>(s) = K<sub>c</sub> · [ (1 + s/ω<sub>z</sub>) / (1 + s/ω<sub>p</sub>) ]<sup>2</sup> · e(s)，　K<sub>c</sub> = K · I<sub>yy</sub> / ( F L<sub>a</sub> )<span class="n">(3) TVC 控制律</span></div>
+<p class="small">符号：F 主发动机推力；L<sub>a</sub> 发动机摆心到质心距离；δ 发动机摆角；s 质心横向偏移；m<sub>c</sub>、r<sub>c</sub> 分离体质量及其质心到星体轴线距离；e 姿态误差；I<sub>yy</sub> 俯仰惯量。</p>
+
+<h3>4.4 备用页（可选，答辩追问用）</h3>
+<table>
+<tr><th style="width:18%">页</th><th>内容</th></tr>
+<tr><td>备用 1：算法</td><td>完整框图（6.1）+ 回路设计指标（6.2）+ 离散算法（6.3）+ tvc_sep_curves.png（白卡片）</td></tr>
+<tr><td>备用 2：对比与工程</td><td>8.1 完整对比表 + 8.2 与火箭摇摆发动机差别 + 9.1 工程风险与对策</td></tr>
+</table>
+
+<h2 class="pb">5. 问题描述与物理模型</h2>
+<h3>5.1 工况</h3>
+<p>卫星在轨释放侧装舱段（圆柱体，立放）后，星体质心向相反方向偏移。随后主发动机点火 10 s 进行轨道机动。点火前控制器未更新质心参数，推力线不过新质心，产生偏心力矩。研究对象为俯仰平面刚体动力学（主发动机推力方向为 +Z，舱段沿 −X 分离）。</p>
+<table>
+<tr><th>参数</th><th>数值</th><th>来源</th></tr>
+<tr><td>分离前质量 m<sub>0</sub></td><td>3673.7 kg</td><td>AIAA 2005-6269（卡西尼 SOI 后质量）</td></tr>
+<tr><td>分离前俯仰惯量 I<sub>yy</sub></td><td>8157.3 kg·m²</td><td>同上，式 (1)</td></tr>
+<tr><td>主发动机推力 F</td><td>441.9 N</td><td>同上，式 (30) 反推</td></tr>
+<tr><td>EGA 作动器时间常数</td><td>0.036 s</td><td>同上，IV.C2</td></tr>
+<tr><td>TVC 回路指标</td><td>穿越频率 0.23 Hz，GM 9 dB，PM ≥ 30°；0.3 Hz、ζ = 0.5 二阶滚降</td><td>同上，III.D</td></tr>
+<tr><td>分离体质量 m<sub>c</sub></td><td>320 kg（演示一）/ 600 kg（对比）</td><td>演示假设</td></tr>
+<tr><td>分离体尺寸、安装距离 r<sub>c</sub></td><td>半径 0.3 m、高 3.4 m；r<sub>c</sub> = 1.3 m</td><td>演示假设</td></tr>
+<tr><td>分离速度</td><td>0.35 m/s</td><td>演示假设</td></tr>
+<tr><td>摆心至质心距离 L<sub>a</sub></td><td>2.5 m</td><td>演示假设</td></tr>
+<tr><td>摆角限幅 δ<sub>max</sub></td><td>±6°（演示一）/ ±10°（对比）</td><td>演示假设</td></tr>
+<tr><td>姿控发动机</td><td>12 台 × 10 N，俯仰轴 4 台两对力偶，力臂 1.5 m → 60 N·m</td><td>演示假设</td></tr>
+<tr><td>时序</td><td>3 s 分离，6~16 s 点火，仿真 22 s，步长 0.02 s</td><td>演示设定</td></tr>
+</table>
+
+<h3>5.2 质量特性突变</h3>
+<div class="eq">s = m<sub>c</sub> r<sub>c</sub> / ( m<sub>0</sub> − m<sub>c</sub> )<span class="n">(4)</span></div>
+<div class="eq">I′<sub>yy</sub> = I<sub>yy</sub> − I<sub>c</sub> − m<sub>c</sub> r<sub>c</sub><sup>2</sup> − ( m<sub>0</sub> − m<sub>c</sub> ) s<sup>2</sup>，　I<sub>c</sub> = m<sub>c</sub> ( 3R<sub>c</sub><sup>2</sup> + H<sub>c</sub><sup>2</sup> ) / 12<span class="n">(5)</span></div>
+<p>由 (4)(5)：320 kg 时 s = 0.124 m、I′<sub>yy</sub> = 7249 kg·m²；600 kg 时 s = 0.254 m、I′<sub>yy</sub> = 6354 kg·m²。</p>
+
+<h3>5.3 姿态与轨道动力学</h3>
+<div class="eq">I′<sub>yy</sub> θ̈ = τ<sub>e</sub> + τ<sub>rcs</sub>，　τ<sub>e</sub> = F ( L<sub>a</sub> sin δ − s cos δ )<span class="n">(6)</span></div>
+<div class="eq">m v̇<sub>x</sub> = F sin ( δ − θ )，　m v̇<sub>z</sub> = F cos ( δ − θ )<span class="n">(7)</span></div>
+<p>(δ − θ) 为惯性系推力方向偏离点火方向的角度。点火瞬间 δ = 0，偏心力矩 τ<sub>e</sub> = −F s：320 kg 时 −54.8 N·m，600 kg 时 −112.1 N·m。</p>
+
+<h3>5.4 可控性边界（两种方案的根本区别）</h3>
+<div class="eq">TVC：|τ<sub>max</sub>| = F L<sub>a</sub> sin δ<sub>max</sub>，　可配平条件 s ≤ L<sub>a</sub> tan δ<sub>max</sub><span class="n">(8)</span></div>
+<div class="eq">姿控发动机：τ<sub>rcs,max</sub> = n F<sub>t</sub> l = 4 × 10 × 1.5 = 60 N·m，　可控条件 F s &lt; τ<sub>rcs,max</sub> ⇒ s &lt; 0.136 m<span class="n">(9)</span></div>
+<p>δ<sub>max</sub> = 6° 时 TVC 力矩能力 115 N·m，可配平 s ≤ 0.263 m；δ<sub>max</sub> = 10° 时 192 N·m，可配平 s ≤ 0.441 m。TVC 的控制能力与主推力成正比，推力越大，能力越大；姿控发动机的能力是固定的，主推力越大越不够用。</p>
+
+<h2>6. 推力矢量控制方案与算法</h2>
+<h3>6.1 控制框图</h3>
+<pre>
+ θ_ref=0 ─(+)─► e ─► [双超前校正 ((1+s/ωz)/(1+s/ωp))²] ─► [增益调度 Kc = K·Iyy/(F·La)] ─► [限幅 ±δmax]
+          ▲(−)                                                                              │ δc
+          │                                                                                 ▼
+          │                  [0.3 Hz, ζ=0.5 二阶滚降滤波] ─► [EGA 作动器 1/(0.036 s+1)] ─► δ（发动机摆角）
+          │                                                                                 │
+          │      τe = F(La·sinδ − s·cosδ)   ← 质心偏移 s 作为未知常值扰动进入                ▼
+          └──── θ ◄── [星体刚体 1/(I′yy s²)] ◄────────────────── τe （+ 晃动、挠性模态耦合）
+</pre>
+<h3>6.2 回路设计</h3>
+<div class="eq">L(s) = K · (1 + s/ω<sub>z</sub>)<sup>2</sup>/(1 + s/ω<sub>p</sub>)<sup>2</sup> · 1/s<sup>2</sup> · 1/(1 + τ<sub>a</sub> s) · ω<sub>n</sub><sup>2</sup>/(s<sup>2</sup> + 2ζω<sub>n</sub> s + ω<sub>n</sub><sup>2</sup>)<span class="n">(10)</span></div>
+<ul>
+<li>τ<sub>a</sub> = 0.036 s（EGA），ω<sub>n</sub> = 2π × 0.3 rad/s，ζ = 0.5（结构/晃动滤波），取自论文 III.D。</li>
+<li>设计指标：|L(j2π·0.23)| = 1（穿越频率 0.23 Hz），增益裕度 9 dB，相位裕度 ≥ 30°。</li>
+<li>求解：以 ω<sub>z</sub>、ω<sub>p</sub>、等效延迟为变量，Nelder–Mead 单纯形法最小化裕度误差，K 由穿越条件确定。结果：BW 0.230 Hz，GM 8.99 dB，PM 36.2°。</li>
+<li>说明：在论文规定的滚降和 EGA 滞后下，30° 与 9 dB 不能同时精确达到（PM 与 GM 同增同减），故 GM 取 9 dB、PM 取不小于 30° 的最小值。</li>
+<li>增益调度：K<sub>c</sub> = K I<sub>yy</sub>/(F L<sub>a</sub>)，把“力矩/惯量”归一化，使回路穿越频率不随推力和惯量变化。</li>
+</ul>
+<h3>6.3 离散实现（控制周期 T = 0.02 s，Tustin 变换）</h3>
+<div class="eq">s ← (2/T)·(z − 1)/(z + 1)<span class="n">(11)</span></div>
+<p>超前极点 ω<sub>p</sub> 约 37 Hz，高于 25 Hz 奈奎斯特频率，前向欧拉离散会使穿越频率处增益减半、相位多滞后约 35°并导致发散；采用 Tustin 变换后，0.03~0.23 Hz 频段与连续频响相差 1°~4°。</p>
+<pre>
+算法 TVC_step(θ, 每 0.02 s 调用一次)
+  c = 2/T
+  b0 = (ωp/ωz)(c+ωz)/(c+ωp);  b1 = (ωp/ωz)(ωz−c)/(c+ωp);  a1 = (c−ωp)/(c+ωp)
+  e   = θ_ref − θ
+  v1  = a1·v1_prev + b0·e  + b1·e_prev        // 第一级超前
+  v2  = a1·v2_prev + b0·v1 + b1·v1_prev       // 第二级超前
+  δc  = Kc · v2                               // 增益调度
+  δf  = 二阶滚降滤波(δc)                       // 0.3 Hz, ζ=0.5
+  δ   = EGA 一阶滞后(δf)  （Tustin：ea=(c−1/τa)/(c+1/τa), eb=(1/τa)/(c+1/τa)）
+  δ   = sat(δ, ±δmax)
+  输出 δ 给发动机摆动作动器
+</pre>
+<h3>6.4 工作机理（为什么能“自动找到新质心”）</h3>
+<p>偏心力矩 −F s 对回路而言是常值扰动。双超前 + 刚体双积分构成的回路在姿态偏差 θ<sub>ss</sub> 驱动下，使发动机摆角收敛到 δ = δ* = arctan(s/L<sub>a</sub>)，此时 τ<sub>e</sub> = 0，推力穿过新质心。不需要事先知道 s。代价是一个小的稳态姿态偏差：</p>
+<div class="eq">θ<sub>ss</sub> ≈ −δ* / K<sub>c,dc</sub><span class="n">(12)</span></div>
+<p>仿真值：演示一 −0.53°，对比方案 A −1.07°。工程上可用两种方法消除（本文仿真未包含，作为方案改进点表述）：(a) 回路中加积分环节（卡西尼实际有制导回路积分）；(b) 点火前按质量特性预置配平摆角 δ<sub>0</sub> = arctan(ŝ/L<sub>a</sub>)，并在线用 ŝ = L<sub>a</sub> tan δ<sub>ss</sub> 估计质心。</p>
+
+<h3>6.5 对比方案：固定发动机 + 12 台姿控发动机</h3>
+<div class="eq">τ<sub>rcs</sub> = −τ<sub>rcs,max</sub> · sgn( θ + k<sub>r</sub> θ̇ )，　| θ + k<sub>r</sub> θ̇ | &gt; θ<sub>db</sub>；k<sub>r</sub> = 3 s，θ<sub>db</sub> = 0.1°<span class="n">(13)</span></div>
+<p>相平面开关控制（Bang-Off-Bang）。偏心力矩 112 N·m 大于 60 N·m，姿控发动机全程满推力，净力矩仍为 −52 N·m，角加速度约 −0.47 °/s²，姿态单调发散。</p>
+
+<h2>7. 仿真结果（数值原样使用）</h2>
+<table>
+<tr><th>项目</th><th>演示一：320 kg，TVC</th><th>对比 A：600 kg，TVC</th><th>对比 B：600 kg，12 台姿控</th></tr>
+<tr><td>质心偏移 s</td><td>0.124 m</td><td>0.254 m</td><td>0.254 m</td></tr>
+<tr><td>分离后 I′<sub>yy</sub></td><td>7249 kg·m²</td><td>6354 kg·m²</td><td>6354 kg·m²</td></tr>
+<tr><td>点火瞬间偏心力矩</td><td>−54.8 N·m</td><td>−112.1 N·m</td><td>−112.1 N·m</td></tr>
+<tr><td>理论配平摆角 δ*</td><td>2.84°</td><td>5.80°</td><td>—（发动机固定）</td></tr>
+<tr><td>摆角峰值 / 点火结束</td><td>4.34° / 2.80°</td><td>9.08° / 5.71°</td><td>0°</td></tr>
+<tr><td>姿态偏差最大 / 点火结束</td><td>0.57° / −0.53°</td><td>1.17° / −1.07°</td><td>点火结束 −23.8°，角速度 −4.7 °/s，失控</td></tr>
+<tr><td>沿点火方向 ΔV</td><td>1.32 m/s</td><td>1.43 m/s</td><td>机动失败（推力方向持续偏转）</td></tr>
+<tr><td>横向速度</td><td>0.076 m/s</td><td>0.169 m/s</td><td>—</td></tr>
+</table>
+<div class="warn">数值说明：上表由同一模型计算（圆柱体立放、高 3.4 m 的最终版本）。用户运行最终程序后，<code>tvc_demo/out/summary.txt</code> 给出的数值可能在最后一位有差异，<b>以 summary.txt 为准</b>。对比视频中方案 B 的翻滚为放大示意（22 s 翻滚 2 圈），PPT 上不得把“翻滚 2 圈”写成仿真结论；仿真结论是“点火结束姿态 −23.8° 且持续发散”。</div>
+
+<h2>8. 对比与差别</h2>
+<h3>8.1 推力矢量控制与姿控发动机方案对比</h3>
+<table>
+<tr><th style="width:18%">维度</th><th style="width:41%">推力矢量控制（发动机摆动）</th><th>固定发动机 + 姿控发动机</th></tr>
+<tr><td>控制力矩能力</td><td>F L<sub>a</sub> sin δ<sub>max</sub>，随主推力增大；本例 115 N·m（±6°）/ 192 N·m（±10°）</td><td>固定 60 N·m，与主推力无关</td></tr>
+<tr><td>质心变化适应性</td><td>闭环自动配平到 δ*，无需质心先验；可配平 s ≤ L<sub>a</sub> tan δ<sub>max</sub></td><td>s &gt; 0.136 m 即失控；需提前精确配平或限制推力</td></tr>
+<tr><td>推进剂消耗</td><td>不额外消耗姿控推进剂</td><td>点火期间姿控发动机持续工作，额外消耗推进剂，且部分推力相互抵消</td></tr>
+<tr><td>轨道机动效率</td><td>推力方向偏 δ* − θ（本例约 6.8°），有余弦损失约 0.7%，横向分量可由制导补偿</td><td>失控时推力方向不受控，机动失败；可控时姿控羽流与主推力也存在干扰</td></tr>
+<tr><td>系统复杂度</td><td>需要万向摆动机构、两轴作动器、位置传感器（LVDT）、柔性管路</td><td>无新增硬件</td></tr>
+<tr><td>可靠性风险</td><td>作动器卡滞 / 失效；需故障检测并切换到姿控</td><td>推力器单点故障影响小，可冗余</td></tr>
+<tr><td>动力学耦合</td><td>需处理推进剂晃动（0.05~0.18 Hz）、帆板等挠性模态、作动器间隙引起的极限环</td><td>开关控制激起晃动与挠性，但无极限环问题</td></tr>
+<tr><td>适用场景</td><td>大推力、长时间点火，质心变化大（推进剂消耗、载荷释放）</td><td>小推力、短时间点火，质心偏移小</td></tr>
+</table>
+
+<h3>8.2 与运载火箭摇摆发动机的差别（PPT 上用 1~2 行提及）</h3>
+<table>
+<tr><th style="width:18%">方面</th><th style="width:41%">运载火箭</th><th>卫星（本方案）</th></tr>
+<tr><td>主要任务</td><td>克服气动不稳定力矩、风干扰，跟踪程序俯仰角</td><td>补偿质心偏移、维持点火姿态，无气动力</td></tr>
+<tr><td>推重比 / 点火时间</td><td>推重比 &gt; 1，点火几十秒到几分钟</td><td>推重比约 10<sup>−2</sup>，单次点火数秒到 1.5 h（卡西尼 SOI 5780 s）</td></tr>
+<tr><td>回路带宽</td><td>约 1 Hz 量级，大摆角</td><td>约 0.2 Hz（卡西尼 0.23 Hz），摆角几度</td></tr>
+<tr><td>主要耦合</td><td>箭体一阶弯曲、气动弹性、POGO</td><td>推进剂晃动占质量比大、大型帆板/天线低频挠性（0.1~0.7 Hz）</td></tr>
+<tr><td>质心变化</td><td>沿轴向为主，变化连续</td><td>横向突变（载荷释放、分离、展开）与推进剂消耗叠加</td></tr>
+<tr><td>作动器</td><td>液压/电动伺服，大功率，一次使用</td><td>电动机械作动器，长期在轨贮存后多次使用，热控与寿命要求高</td></tr>
+<tr><td>与其他执行机构</td><td>滚动用游机或姿控发动机</td><td>需与反作用轮、姿控发动机协调切换（点火前后模式转换）</td></tr>
+</table>
+<p class="small">PPT 上可写：“与运载火箭摇摆发动机相比，卫星 TVC 面临低带宽、长时间点火、晃动和大挠性附件耦合、质心横向突变等不同问题，控制律与参数需专门设计。”</p>
+
+<h2>9. 工程风险、创新点与措辞</h2>
+<h3>9.1 工程风险与对策（备用页）</h3>
+<table>
+<tr><th style="width:24%">风险</th><th>对策</th></tr>
+<tr><td>作动器间隙/柔性引起持续极限环</td><td>卡西尼 SOI 实测 0.033 Hz 稳定极限环（论文图 14~18，式 15 描述函数分析）。设计阶段用描述函数 G(jω)C(jω) = −1/N(A) 检查交点，控制振幅在指标内</td></tr>
+<tr><td>推进剂晃动、挠性模态</td><td>二阶滚降滤波（0.3 Hz，ζ = 0.5）、晃动挡板、相位稳定与增益稳定设计</td></tr>
+<tr><td>作动器卡滞</td><td>摆角与指令偏差监测，超限后关机并切换姿控，保留姿控作为备份</td></tr>
+<tr><td>质心估计误差</td><td>闭环自动配平；点火前预置配平角缩短过渡；点火后用稳态摆角反推质心更新参数</td></tr>
+<tr><td>推力方向偏离引起的横向速度</td><td>制导回路积分或在机动规划中补偿推力方向偏差</td></tr>
+</table>
+
+<h3>9.2 创新点（可写在主页面标题栏右侧或备用页）</h3>
+<ol>
+<li>将主发动机推力矢量控制用于卫星载荷释放后质心突变工况，推力线闭环自动对准新质心，无需质心先验。</li>
+<li>以质心偏移与执行机构力矩能力比 F s / τ<sub>rcs,max</sub> 给出 TVC 与姿控方案的选用边界（本例 s = 0.136 m）。</li>
+<li>考虑 EGA 滞后与结构滤波的双超前 + 增益调度设计，及 Tustin 离散实现，解决高频超前极点离散发散问题。</li>
+</ol>
+
+<h3>9.3 关于“国内首次”的措辞</h3>
+<div class="warn">
+<p>本文作者无法核实“国内首次在卫星上使用推力矢量控制”。国外卡西尼（1997 年发射）已在轨使用；国内深空探测器、高轨卫星平台是否已有主发动机摆动的应用，需要申报人核实。职称评审中绝对化的“首次”容易被追问，建议：</p>
+<ul>
+<li>有查新报告或单位证明时：写“经查新，国内卫星平台首次……（查新报告编号）”。</li>
+<li>没有时：写“本单位首次提出并完成卫星主发动机推力矢量控制方案设计与仿真验证”，或“国内卫星平台率先提出……”。</li>
+<li>PPT 上不要写“国际首次”。</li>
+</ul>
+</div>
+
+<h3>9.4 术语对照</h3>
+<table>
+<tr><th>中文</th><th>英文 / 缩写</th><th>中文</th><th>英文 / 缩写</th></tr>
+<tr><td>推力矢量控制</td><td>Thrust Vector Control, TVC</td><td>发动机摆动作动器</td><td>Engine Gimbal Actuator, EGA</td></tr>
+<tr><td>姿控发动机</td><td>Reaction Control System, RCS</td><td>穿越频率 / 增益裕度 / 相位裕度</td><td>BW / GM / PM</td></tr>
+<tr><td>双线性变换</td><td>Tustin transform</td><td>描述函数</td><td>Describing function</td></tr>
+<tr><td>推进剂晃动</td><td>Propellant slosh</td><td>土星入轨点火</td><td>Saturn Orbit Insertion, SOI</td></tr>
+</table>
+
+<p class="small" style="margin-top:14px">参考：T. Lee, G. Hanover, “Cassini Spacecraft Attitude Control System Flight Performance,” AIAA 2005-6269。仿真程序：cassini-repro-m（tvc-demo 分支）<code>tvc_demo/tvc_sep_demo.m</code>。</p>
+</body>
+</html>
