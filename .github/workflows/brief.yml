@@ -14,18 +14,20 @@ jobs:
       - name: Fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra poppler-utils
           fc-cache -f
       - name: Render PDF
         run: |
           cd tvc_demo/ppt
           google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer \
             --print-to-pdf=tvc_ppt_brief.pdf "file://$PWD/tvc_ppt_brief.html"
+          pdffonts tvc_ppt_brief.pdf > fonts.txt; cat fonts.txt
+          pdftoppm -png -r 60 -f 1 -l 4 tvc_ppt_brief.pdf prev
           ls -la
       - name: Publish
         run: |
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git add tvc_demo/ppt/tvc_ppt_brief.pdf
+          git add tvc_demo/ppt/tvc_ppt_brief.pdf tvc_demo/ppt/fonts.txt tvc_demo/ppt/prev*.png
           git commit -m "ppt brief pdf [skip ci]" || true
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
