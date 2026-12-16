@@ -17,11 +17,13 @@ function r = tvc_sep_demo(mkv, cs)
 % （0.23 Hz / GM 9 dB / PM>=30 deg，含 0.3 Hz 滚降与 0.036 s EGA 滞后），离散方法同 s3_tlc（Tustin）。
 % 演示参数（[D] 为本演示的假设，非论文数据）：
 %   分离前质量取 SOI 后 3673.7 kg、俯仰惯量 Iyy=8157.3（式 1），推力 441.9 N（式 30）；
-%   演示一圆柱体 320 kg [D]，对比演示 600 kg [D]；质心距星体轴 1.3 m [D]，分离速度 0.35 m/s [D]；
+%   演示一圆柱体 320 kg [D]，对比演示 600 kg [D]；圆柱体立放，半径 0.3 m、高 3.4 m（与星体等高）[D]；
+%   圆柱体质心距星体轴 1.3 m [D]，分离速度 0.35 m/s [D]；
 %   发动机摆心在原质心下方 2.5 m [D]；摆角限幅演示一 ±6 deg、对比演示 ±10 deg [D]；
 %   12 台姿控发动机每台 10 N [D]，俯仰轴可用 4 台组成两对力偶、力臂 1.5 m [D]，
 %   最大俯仰控制力矩 4 x 10 x 1.5 = 60 N.m；
 %   分离后不更新控制器参数（控制器不知道质心已变）。
+%   对比视频中方案 B 的画面姿态放大显示，视频结束时翻滚 2 圈（曲线为真实值）。
 % 图中文字为中文：MATLAB 用微软雅黑（Microsoft YaHei），Octave 用 Noto Sans CJK SC。
 if nargin < 1
     mkv = 1;
@@ -39,7 +41,7 @@ end
 p = cas_prm();
 c.ms0 = p.m1_soi; c.Iy0 = p.I(2,2); c.F = p.F_me;
 c.mc = 320; c.rc = 1.3; c.La = 2.5; c.glim = 6*pi/180; c.vsep = 0.35;
-c.Rc = 0.5; c.Lc = 0.6;
+c.Rc = 0.3; c.Lc = 3.4;          % 圆柱体立放：半径 0.3 m，高 3.4 m（与星体等高）
 c.tsep = 3; c.tig = 6; c.tb = 10; c.tf = 22; c.dt = 0.02;
 c.mode = 'tvc';
 c.Tm = 4*10*1.5; c.kr = 3.0; c.dbr = 0.1*pi/180;
@@ -59,7 +61,7 @@ if any(strcmp(cs, {'all', 'tvc'}))
     end
 end
 if any(strcmp(cs, {'all', 'cmp'}))
-    c2 = c; c2.mc = 600; c2.Rc = 0.6; c2.glim = 10*pi/180;
+    c2 = c; c2.mc = 600; c2.glim = 10*pi/180;
     ca = c2; ca.mode = 'tvc';
     cb = c2; cb.mode = 'rcs';
     ra = sim1(ca, d, p);
@@ -96,6 +98,7 @@ dv = [r.vx(end) - r.vx(k0), r.vz(end) - r.vz(k0)];
 fprintf(fid, '\n%s\n', nm);
 fprintf(fid, '  分离前/后质量 %.1f / %.1f kg，质心偏移 %.3f m，所需摆角 atan(s/La) = %.2f deg\n', ...
     c.ms0, c.ms0 - c.mc, r.s, r.dreq*180/pi);
+fprintf(fid, '  分离后俯仰惯量 %.1f kg.m^2\n', r.Iy);
 fprintf(fid, '  点火瞬间偏心力矩 %.1f N.m\n', r.te(k0));
 if strcmp(c.mode, 'tvc')
     fprintf(fid, '  最大摆角 %.2f deg（限幅 %.1f deg），点火结束摆角 %.2f deg\n', ...
@@ -117,7 +120,7 @@ function r = sim1(c, d, p)
 % mode = 'tvc'：发动机摆动控制；'rcs'：发动机固定，姿控发动机按 σ = θ + kr ω 的继电控制，力矩 ±Tm。
 ms = c.ms0 - c.mc;
 s = c.mc*c.rc/ms;
-Ic = c.mc*(3*c.Rc^2 + c.Lc^2)/12;
+Ic = c.mc*(3*c.Rc^2 + c.Lc^2)/12;      % 圆柱体绕自身质心、垂直于轴线的转动惯量
 Iy = c.Iy0 - Ic - c.mc*c.rc^2 - ms*s^2;
 dt = c.dt;
 n = round(c.tf/dt) + 1;
@@ -302,7 +305,8 @@ close(f);
 
 function vid(ra, rb, c, od, nm, md)
 % 视频：md = 1 演示一（左场景 + 右 3 条曲线）；md = 2 对比（两个场景并排 + 右 4 条曲线）。
-% 演示一的质心偏移和角度放大 5 倍显示；对比演示角度按真实值画、质心偏移放大 3 倍。
+% 演示一的质心偏移和角度放大 5 倍显示；对比演示方案 A 角度按真实值，方案 B 画面姿态放大至结束时翻滚 2 圈；
+% 对比演示质心偏移放大 3 倍。
 fps = 25;
 oc = exist('OCTAVE_VERSION', 'builtin') ~= 0;
 if md == 1
@@ -325,6 +329,9 @@ f = fig(1280, 720, 'k');
 [sx, sz] = stars();
 kt = [2 4.5 6.6 8 11 15.5 20];
 kd = false(size(kt));
+if md == 2
+    kb = 4*pi/max(abs(rb.th));     % 方案 B 画面姿态放大，视频结束时翻滚 2 圈（改 6*pi 为 3 圈）
+end
 for j = 1:numel(ks)
     k = ks(j);
     set(0, 'CurrentFigure', f); clf(f);
@@ -334,7 +341,7 @@ for j = 1:numel(ks)
     else
         cA = c; cA.mode = 'tvc'; cB = c; cB.mode = 'rcs';
         scene(ra, cA, k, 1, 3, sx, sz, [0 0 0.30 1], '方案 A：推力矢量控制', phs(ra.t(k), cA, 2), 2);
-        scene(rb, cB, k, 1, 3, sx, sz, [0.30 0 0.30 1], '方案 B：固定发动机 + 12 台姿控', phs(rb.t(k), cB, 2), 2);
+        scene(rb, cB, k, kb, 3, sx, sz, [0.30 0 0.30 1], '方案 B：固定发动机 + 12 台姿控', phs(rb.t(k), cB, 2), 2);
         pancmp(ra, rb, c, k);
     end
     print(f, '-dpng', '-r150', tmp);           % 1920 x 1080
@@ -413,8 +420,6 @@ bp(P, R, [-1 1 1 -1; -1.8 -1.8 1.6 1.6], [0.80 0.72 0.45]);
 ln(P, R, [0 0; 1.6 1.95], [0.75 0.75 0.75], 3);
 pa(P, R, ev);
 ln(P, R, [1 3.4; 0.8 0.8], [0.6 0.6 0.6], 1.5);   % 磁强计杆（示意）
-% 姿控发动机：四角各 3 台（共 12 台），点火时画出小羽流
-rcsd(P, R, r.u(k));
 % 发动机支架与喷管（绕摆心转 dl）
 G = [0; -c.La];
 ln(P, R, [-0.5 0; -1.8 -c.La], [0.7 0.7 0.7], 1.5);
@@ -430,27 +435,33 @@ if r.on(k)
     pl2 = Rd*[-0.25 0.25 0; -0.9 -0.9 -0.9-0.6*L] + repmat(G, 1, 3);
     bp(P, R, pl2, [1.0 0.95 0.5]);
 end
-% 圆柱体
-cy = [-c.rc-c.Lc/2 -c.rc+c.Lc/2 -c.rc+c.Lc/2 -c.rc-c.Lc/2; -c.Rc -c.Rc c.Rc c.Rc];
-ae = linspace(0, 2*pi, 30);
-ce = [0.12*cos(ae) - c.rc - c.Lc/2; c.Rc*sin(ae)];   % 左端面椭圆，侧视呈圆柱
-if ~sp
-    bp(P, R, cy, [0.45 0.75 0.95]);
-    bp(P, R, ce, [0.30 0.55 0.80]);
+% 圆柱体（立放，轴线沿 Z，与星体等高）
+zm = -0.1; zb = zm - c.Lc/2; zt = zm + c.Lc/2;
+ae = linspace(0, 2*pi, 40);
+cbt = [-c.rc + c.Rc*cos(ae); zb + 0.10*sin(ae)];                          % 底面椭圆
+cy  = [-c.rc-c.Rc -c.rc+c.Rc -c.rc+c.Rc -c.rc-c.Rc; zb zb zt zt];        % 侧面
+csh = [-c.rc-c.Rc -c.rc-0.4*c.Rc -c.rc-0.4*c.Rc -c.rc-c.Rc; zb zb zt zt]; % 左侧阴影
+ctp = [-c.rc + c.Rc*cos(ae); zt + 0.10*sin(ae)];                          % 顶面椭圆
+if sp
+    Pc = [r.xc(k) + c.rc; r.zc(k)]; Rr = eye(2);    % 分离后按真实位置平移，不随星体转动
 else
-    Q = [r.xc(k); r.zc(k)];
-    bp(Q - [-c.rc; 0], eye(2), cy, [0.45 0.75 0.95]);
-    bp(Q - [-c.rc; 0], eye(2), ce, [0.30 0.55 0.80]);
-    if t < c.tsep + 2.5
-        % 分离方向箭头
-        x0 = Q(1) - c.Lc/2 - 0.3;
-        plot([x0, x0 - 1.0], [Q(2), Q(2)], '-', 'Color', [0.45 0.75 0.95], 'LineWidth', 2);
-        fill([x0 - 1.0, x0 - 1.4, x0 - 1.0], [Q(2) + 0.2, Q(2), Q(2) - 0.2], [0.45 0.75 0.95], 'EdgeColor', 'none');
-        text(x0 - 1.6, Q(2) + 0.7, '0.35 m/s', 'Color', [0.45 0.75 0.95], 'FontSize', 10);
-    end
+    Pc = P; Rr = R;
+end
+bp(Pc, Rr, cbt, [0.45 0.75 0.95]);
+bp(Pc, Rr, cy,  [0.45 0.75 0.95]);
+bp(Pc, Rr, csh, [0.32 0.58 0.82]);
+bp(Pc, Rr, ctp, [0.70 0.88 1.00]);
+if sp && t < c.tsep + 2.5
+    % 分离方向箭头
+    x0 = r.xc(k) - c.Rc - 0.3; z0 = r.zc(k) + zm;
+    plot([x0, x0 - 1.0], [z0, z0], '-', 'Color', [0.45 0.75 0.95], 'LineWidth', 2);
+    fill([x0 - 1.0, x0 - 1.4, x0 - 1.0], [z0 + 0.2, z0, z0 - 0.2], [0.45 0.75 0.95], 'EdgeColor', 'none');
+    text(x0 - 1.6, z0 + 0.7, '0.35 m/s', 'Color', [0.45 0.75 0.95], 'FontSize', 10);
 end
 % 近侧太阳帆板（+Y，最后画，位于星体之前）
 wing(P, R, ev, 1);
+% 姿控发动机：四角各 3 台（共 12 台），点火时画出小火焰
+rcsd(P, R, r.u(k), t);
 % 推力作用线、质心
 if r.on(k)
     g = P + R*G; u = [sin(dl - th); cos(dl - th)];
@@ -484,24 +495,28 @@ if md == 2
 end
 
 
-function rcsd(P, R, u)
+function rcsd(P, R, u, t)
 % 12 台姿控发动机：星体四角各一组 3 台（灰色方块）。俯仰力矩 u>0（逆时针）时
-% 右上组向 +X 喷、左下组向 -X 喷；u<0 时左上组向 -X 喷、右下组向 +X 喷。
+% 右上组向 +X 喷、左下组向 -X 喷；u<0 时左上组向 -X 喷、右下组向 +X 喷。点火时画闪烁小火焰。
 cn = [1 1.6; -1 1.6; 1 -1.8; -1 -1.8];
 for i = 1:4
     bp(P, R, [cn(i,1)-0.12 cn(i,1)+0.12 cn(i,1)+0.12 cn(i,1)-0.12; cn(i,2)-0.12 cn(i,2)-0.12 cn(i,2)+0.12 cn(i,2)+0.12], ...
         [0.55 0.55 0.6]);
 end
 if u > 0
-    fr = [1 1; 3 -1];
+    fr = [1 1; 4 -1];
 elseif u < 0
-    fr = [2 -1; 4 1];
+    fr = [2 -1; 3 1];
 else
     fr = zeros(0, 2);
 end
 for i = 1:size(fr, 1)
     q = cn(fr(i,1), :); sg = fr(i,2);
-    bp(P, R, [q(1)+sg*0.12 q(1)+sg*0.9 q(1)+sg*0.9; q(2) q(2)+0.22 q(2)-0.22], [0.6 0.85 1.0]);
+    x0 = q(1) + sg*0.12;
+    L = 0.9 + 0.25*sin(47*t + 2*i) + 0.12*sin(83*t + i);    % 火焰长度闪烁
+    bp(P, R, [x0, x0 + sg*0.6*L, x0 + sg*L, x0 + sg*0.6*L, x0; ...
+              q(2)+0.16, q(2)+0.12, q(2), q(2)-0.12, q(2)-0.16], [1.0 0.50 0.10]);   % 外焰
+    bp(P, R, [x0, x0 + sg*0.55*L, x0; q(2)+0.08, q(2), q(2)-0.08], [1.0 0.95 0.55]);  % 内焰
 end
 
 
@@ -600,7 +615,7 @@ if strcmp(c.mode, 'rcs')
     elseif t < c.tig + c.tb
         s = {sprintf('偏心力矩 %.0f N·m > 姿控能力 %.0f N·m', c.F*c.mc*c.rc/(c.ms0 - c.mc), c.Tm), '姿控发动机满推力也压不住：姿态失控'};
     else
-        s = {'关机后姿控发动机才逐渐止住转动', '推力方向已偏，机动失败'};
+        s = {'姿态翻滚失控', '推力方向已偏，机动失败'};
     end
     return;
 end
