@@ -63,21 +63,21 @@ li { margin: 2px 0; }
 <table>
 <tr><th>文件（tvc_demo/out/）</th><th>内容</th><th>分辨率/时长</th><th>在 PPT 中的用法</th></tr>
 <tr><td><code>cmp.mp4</code></td><td>对比视频：左两个场景并排（A 推力矢量控制 / B 固定发动机 + 12 台姿控），右侧 4 条同步曲线</td><td>1920×1080，22 s</td><td><b>主视频</b>，主页面左侧大区，点击后播放</td></tr>
-<tr><td><code>tvc_sep.mp4</code></td><td>单独的推力矢量控制演示：圆柱体分离、发动机来回摆动、推力线对准新质心，右侧 3 条曲线</td><td>1920×1080，22 s</td><td><b>辅助视频</b>：主页面右下小窗只放封面帧（<code>tvc_sep_key_05_t11.0s.png</code>），点击后全屏播放；或移到备用页</td></tr>
+<tr><td><code>tvc_sep.mp4</code></td><td><b>推力矢量调节视频</b>：圆柱体分离后，发动机来回摆动调节，推力线逐步对准新质心，右侧 3 条曲线（摆角、姿态、ΔV）。PPT 上称“推力矢量调节过程”，不要称为“点火视频”</td><td>1920×1080，22 s</td><td><b>辅助视频（推力矢量调节）</b>：主页面右下小窗只放封面帧（<code>tvc_sep_key_05_t11.0s.png</code>），点击后全屏播放；或移到备用页</td></tr>
 <tr><td><code>tvc_sep_curves.png</code></td><td>6 幅曲线（摆角、姿态、力矩、推力方向、速度、轨迹），白底</td><td>2100×1350</td><td>备用页使用；主页面最多裁出“摆角”一幅放进白色卡片</td></tr>
 <tr><td><code>cmp_curves.png</code></td><td>对比 6 幅曲线，白底</td><td>2100×1350</td><td>备用页使用，不要放主页面（与 cmp.mp4 右侧曲线重复）</td></tr>
 <tr><td><code>cmp_key_*.png</code>、<code>tvc_sep_key_*.png</code></td><td>视频关键帧（2、4.5、6.6、8、11、15.5、20 s）</td><td>1920×1080</td><td>视频封面帧；打印版 / PDF 版讲义中替代视频</td></tr>
 </table>
 <div class="img2">
 <figure><img src="../out/cmp_key_06_t15.5s.png"><figcaption>cmp.mp4 关键帧示意（以最终运行结果为准）</figcaption></figure>
-<figure><img src="../out/tvc_sep_key_05_t11.0s.png"><figcaption>tvc_sep.mp4 关键帧示意（以最终运行结果为准）</figcaption></figure>
+<figure><img src="../out/tvc_sep_key_05_t11.0s.png"><figcaption>推力矢量调节视频 tvc_sep.mp4 关键帧示意（以最终运行结果为准）</figcaption></figure>
 </div>
 <p class="small">注：上面两张是早期运行的截图，构图可能与最终版不同（最终版圆柱体为立放、与星体等高，方案 B 姿控发动机有火焰并翻滚 2 圈）。制作时请使用用户最终运行生成的文件。</p>
 
 <h2>3. 视觉冲突分析与解决办法</h2>
 <table>
 <tr><th style="width:24%">冲突</th><th style="width:36%">原因</th><th>解决办法</th></tr>
-<tr><td>两个视频同时动</td><td>评委视线被两个动态区域拉扯，看不清任何一个</td><td>只有 cmp.mp4 播放；tvc_sep.mp4 用静态封面帧，点击后全屏播放（PPT“播放→全屏播放”），播完返回</td></tr>
+<tr><td>两个视频同时动</td><td>评委视线被两个动态区域拉扯，看不清任何一个</td><td>只有对比视频 cmp.mp4 播放；推力矢量调节视频 tvc_sep.mp4 用静态封面帧，点击后全屏播放（PPT“播放→全屏播放”），播完返回</td></tr>
 <tr><td>曲线重复</td><td>cmp.mp4 右侧已经有 4 条曲线，再放 cmp_curves.png 内容重复</td><td>主页面不放 cmp_curves.png；需要静态曲线时只裁“摆角”一幅（tvc_sep_curves.png 左上子图）</td></tr>
 <tr><td>黑底视频 + 白底页面 / 白底曲线图</td><td>大块黑白交替，画面破碎</td><td>页面用深蓝背景 #0D1B2E；白底曲线放在白色圆角卡片里，卡片四周留 8 px 间距</td></tr>
 <tr><td>视频内中文 + 页面中文字号不一</td><td>视频缩小后字号约 8~9 pt，与页面 14 pt 正文差异大</td><td>主视频区宽度不小于页面宽度的 58%；页面正文用 12~14 pt；不要在视频上叠加文字</td></tr>
@@ -91,7 +91,7 @@ li { margin: 2px 0; }
   <div class="z" style="left:1%;top:13%;width:58%;height:6%;"><b>B 问题一句话</b>：分离 600 kg 舱段后质心偏移 0.254 m，441.9 N 主发动机产生 112 N·m 偏心力矩</div>
   <div class="z" style="left:1%;top:20%;width:58%;height:59%;"><b>C 主视频区</b>：cmp.mp4（16:9，宽 58%）<br>封面帧 cmp_key_04_t08.0s.png；点击播放<br>视频下沿贴两枚小标签：“A 推力矢量控制：稳定” 蓝；“B 12 台姿控：翻滚失控” 红</div>
   <div class="z" style="left:61%;top:13%;width:38%;height:38%;"><b>D 控制原理框</b><br>公式 (1) 偏心力矩<br>公式 (2) 稳态配平摆角<br>公式 (3) TVC 控制律（双超前 + 增益调度）<br>下方一行小框图：姿态误差 → 双超前 → K=I/(F·L<sub>a</sub>) → 限幅 → EGA 作动器 → 发动机摆角 → 星体</div>
-  <div class="z" style="left:61%;top:53%;width:18.5%;height:26%;"><b>E 辅助视频封面</b><br>tvc_sep_key_05<br>“▶ 推力矢量控制过程”<br>点击全屏播放</div>
+  <div class="z" style="left:61%;top:53%;width:18.5%;height:26%;"><b>E 推力矢量调节视频封面</b><br>tvc_sep_key_05<br>“▶ 推力矢量调节过程”<br>点击全屏播放</div>
   <div class="z" style="left:80.5%;top:53%;width:18.5%;height:26%;"><b>F 关键指标</b><br>摆角 9.1° 峰值 → 5.7° 稳态<br>姿态偏差 ≤1.2°<br>ΔV 1.43 m/s</div>
   <div class="z" style="left:1%;top:81%;width:98%;height:17%;"><b>G 对比条（4 格横排）</b>：控制力矩能力 192 vs 60 N·m ｜ 姿控推进剂额外消耗 无 vs 持续满推力 ｜ 质心变化适应 自动配平 vs 超过 0.136 m 失控 ｜ 代价 摆动机构 + 作动器 vs 无新增硬件<br>最右：<b>结论句</b>“质心偏移超过姿控能力边界时，推力矢量控制是唯一可行方案”</div>
 </div>
@@ -112,7 +112,7 @@ li { margin: 2px 0; }
 <li>进入页面：A、B、D 区淡入（0.5 s），C 区显示封面帧。</li>
 <li>单击 1：C 区 cmp.mp4 播放（22 s）。讲解③。</li>
 <li>单击 2：F 区数字逐项出现；G 区对比条从左到右擦除出现。</li>
-<li>如评委追问过程细节：单击 E 区封面，tvc_sep.mp4 全屏播放。</li>
+<li>如评委追问过程细节：单击 E 区封面，推力矢量调节视频 tvc_sep.mp4 全屏播放。</li>
 </ol>
 
 <h3>4.3 主页面三条核心公式</h3>
