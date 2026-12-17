@@ -21,7 +21,7 @@ th { background: #dfe8f2; color: #0b2a4a; }
 .speech p { margin: 4px 0; }
 code, pre { font-family: "Noto Sans Mono CJK SC", Consolas, monospace; font-size: 9pt; }
 pre { background: #f4f6f9; border: 1px solid #d5dde6; padding: 6px 8px; white-space: pre-wrap; page-break-inside: avoid; }
-.grid { position: relative; width: 100%; height: 340px; border: 2px solid #0b2a4a; background: #f3f5f8; margin: 8px 0 4px 0; font-size: 8.5pt; color: #1a1a1a; }
+.grid { position: relative; width: 100%; height: 420px; border: 2px solid #0b2a4a; background: #f3f5f8; margin: 8px 0 4px 0; font-size: 8.5pt; color: #1a1a1a; }
 .z { position: absolute; border: 1px dashed #5d7fa6; padding: 3px 5px; box-sizing: border-box; overflow: hidden; background: rgba(255,255,255,.75); }
 .z.dark { background: #0d1b2e; color: #fff; border-color: #8fb3d9; }
 .z b { color: #b5651d; }
@@ -57,7 +57,7 @@ li { margin: 2px 0; }
 
 <h2>1. 页面目标与讲述逻辑</h2>
 <p>这是申报人在 <span class="fill">XXX 项目</span> 争取阶段开展的技术攻关。评委要在 1 分钟左右看懂四件事：<b>背景</b>（项目是什么、为什么需要）、<b>问题</b>（载荷释放后质心横向突变，主发动机推力不再过质心，偏心力矩超过姿控能力）、<b>方法</b>（摆动主发动机，闭环使推力线自动对准新质心，即推力矢量控制）、<b>效果</b>（与固定发动机 + 12 台姿控发动机方案对比，TVC 稳定，姿控方案姿态持续发散）。</p>
-<table>
+<table style="page-break-inside:auto">
 <tr><th style="width:16%">讲述顺序</th><th style="width:44%">讲解词要点（约 60 s）</th><th>页面上对应元素</th></tr>
 <tr><td>⓪ 背景（10 s）</td><td><span class="fill">XXX 项目</span>承担 <span class="fill">XXX</span> 任务，需要在释放载荷后进行轨道机动；据调研，国内卫星平台首次提出采用主发动机推力矢量控制。</td><td>标题下项目条</td></tr>
 <tr><td>① 问题（10 s）</td><td>释放 600 kg 舱段后质心偏移 0.254 m；441.9 N 主发动机点火产生 112 N·m 偏心力矩，超过姿控 60 N·m。</td><td>问题条 + 公式 (1)</td></tr>
@@ -92,15 +92,15 @@ li { margin: 2px 0; }
 <tr><td>公式与视频争夺注意力</td><td>评委在视频播放时读公式</td><td>主页面只放 3 条公式；动画顺序：先问题与原理，再播放视频，最后出现关键指标和对比条</td></tr>
 </table>
 
-<h2>4. 主页面版式（16:9，沿用原母版）</h2>
+<h2 class="pb">4. 主页面版式（16:9，沿用原母版）</h2>
 <div class="grid">
   <div class="z" style="left:1%;top:1.5%;width:98%;height:9%;"><b>A 标题（24 pt）</b>：主发动机推力矢量控制：载荷释放质心突变下的轨道机动姿态稳定</div>
   <div class="z" style="left:1%;top:11.5%;width:98%;height:6.5%;"><b>A2 项目条（16 pt）</b>：<span class="fill">XXX 项目</span>（争取阶段技术攻关）｜ <span class="fill">XXX 作用</span> ｜ 据调研，国内卫星平台首次提出采用</div>
   <div class="z" style="left:1%;top:19%;width:98%;height:6.5%;"><b>B 问题条（18 pt）</b>：释放 600 kg 舱段 → 质心偏移 0.254 m → 112 N·m 偏心力矩 &gt; 姿控 60 N·m</div>
   <div class="z dark" style="left:1%;top:27%;width:58%;height:52%;"><b>C 主视频卡片</b>：cmp.mp4（16:9）<br>封面帧 cmp_key_04_t08.0s.png；点击播放<br>卡片下沿两枚标签（16 pt）：“A 推力矢量控制：稳定” 蓝；“B 12 台姿控：持续发散” 红橙<br>最下一行 14 pt 注释：动画中质心偏移与姿态角放大显示</div>
-  <div class="z" style="left:61%;top:27%;width:38%;height:30%;"><b>D 控制原理（16 pt）</b><br>公式 (1)(2)(3)<br>单行框图：姿态误差 → 双超前 → 增益调度 → 限幅 → 作动器 → 摆角<br>末行：区别于火箭摇摆发动机：低带宽、长时点火、晃动/挠性耦合、质心横向突变</div>
-  <div class="z dark" style="left:61%;top:58.5%;width:16%;height:20.5%;"><b>E 调节视频封面</b><br>tvc_sep_key_05<br>“▶ 推力矢量调节过程”（16 pt）<br>点击全屏</div>
-  <div class="z" style="left:78%;top:58.5%;width:21%;height:20.5%;"><b>F 关键指标（18 pt）</b><br>A：摆角 8.95° → 5.70°<br>（理论 5.80°）；姿态 ≤ 1.16°<br>B：−21.89°，持续发散</div>
+  <div class="z" style="left:61%;top:27%;width:38%;height:30%;"><b>D 控制原理（16 pt）</b><br>公式 (1)(2)(3)<br>单行框图：姿态误差 → 双超前 → 增益调度 → 限幅 → 作动器 → 摆角<br>末行：与火箭摇摆发动机的区别（见 4.1）</div>
+  <div class="z dark" style="left:61%;top:58.5%;width:16%;height:20.5%;"><b>E 调节视频封面</b><br>“▶ 推力矢量调节过程”<br>点击全屏</div>
+  <div class="z" style="left:78%;top:58.5%;width:21%;height:20.5%;"><b>F 关键指标（18 pt）</b><br>A：摆角 8.95°→5.70°<br>姿态 ≤ 1.16°<br>B：−21.89°，发散</div>
   <div class="z" style="left:1%;top:81%;width:98%;height:17%;"><b>G 对比条（16 pt，4 格横排 + 结论）</b>：控制力矩 192 vs 60 N·m ｜ 姿控推进剂额外消耗 无 vs 全程满推力 ｜ 质心适应 闭环自动配平 vs 超过 0.136 m 失控 ｜ 代价 摆动机构 + 作动器 vs 无新增硬件<br><b>结论句</b>：质心偏移超过姿控能力边界时，推力矢量控制是保证机动成功的有效途径</div>
 </div>
 <p class="small">图示为区域划分，百分比为相对页面宽/高的位置。若原母版标题区位置不同，A 区按母版标题占位符放置，其余区域整体下移。字号不得小于硬性要求第 4 条。</p>
